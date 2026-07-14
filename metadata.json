@@ -1,0 +1,6 @@
+{
+  "name": "B2B Export Intelligence Platform",
+  "description": "An intelligent B2B trade hub featuring Maps Lead Radar, AI Inquiry Analysis, CRM Customer Management, and automated Proforma/Commercial Invoice generation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

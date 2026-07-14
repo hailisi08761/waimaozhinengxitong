@@ -1,0 +1,72 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Space Grotesk", sans-serif;
+  
+  --color-gold-50: #FAF8F2;
+  --color-gold-100: #F2ECE0;
+  --color-gold-500: #C5A880;
+  --color-gold-600: #B4966F;
+  --color-gold-700: #9E8057;
+  --color-neutral-950: #121212;
+}
+
+
+html {
+  font-size: 18px;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 1rem; 
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display) !important;
+  letter-spacing: -0.02em;
+}
+
+
+p, label, span, button, input, select, textarea, .font-sans {
+  font-family: var(--font-sans);
+}
+
+
+.text-xs {
+  font-size: 0.875rem !important; 
+}
+.text-sm {
+  font-size: 1rem !important;  
+}
+.text-base {
+  font-size: 1.1rem !important;
+}
+.text-lg {
+  font-size: 1.25rem !important;
+}
+.text-xl {
+  font-size: 1.45rem !important;
+}
+
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #E5E5E5;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #D4D4D4;
+}

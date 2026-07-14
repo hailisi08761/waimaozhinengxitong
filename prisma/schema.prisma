@@ -1,0 +1,65 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model MaterialPrice {
+  id           String   @id @default(uuid())
+  materialName String
+  category     String   // e.g., "Q235", "304SS", "6061Al"
+  currentPrice Float
+  unit         String   // e.g., "ton", "kg", "meter"
+  currency     String   @default("USD")
+  source       String   // e.g., "Live Index", "Manual"
+  region       String   // e.g., "Zhejiang, China", "Global Average"
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([category])
+}
+
+model ProcessCost {
+  id              String   @id @default(uuid())
+  processName     String   // e.g., "Welding", "Cutting", "PowderCoating"
+  baseUnitCost    Float
+  laborCost       Float
+  machineCost     Float
+  difficultyLevel String   // e.g., "Low", "Medium", "High"
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model MarketPriceRadar {
+  id             String   @id @default(uuid())
+  productName    String
+  queryKeyword   String
+  sourcePlatform String   // e.g., "Amazon", "Alibaba"
+  detectedPrice  Float
+  productUrl     String
+  thumbnail      String?
+  country        String   @default("USA")
+  specification  String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([queryKeyword])
+}
+
+model CostEstimateReport {
+  id                    String   @id @default(uuid())
+  productName           String
+  inputData             Json     // Stores size, material choice, quantity, target market
+  structureBreakdown    Json     // Detailed structural JSON breakdown (Main frame, mesh wire, coating layer, packaging)
+  materialCalculation   Json     // Granular weight and material prices calculation
+  processingCalculation Json     // Step-by-step labor, machine, and complexity processing costs
+  recommendedExw        Float
+  recommendedFob        Float
+  confidenceScore       Int      // e.g. 0 to 100
+  riskFactors           Json     // List of risk alerts and critical supplier/buyer notes
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
