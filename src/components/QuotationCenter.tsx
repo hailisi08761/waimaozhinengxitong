@@ -10,12 +10,13 @@ import {
   Download,
   CheckCircle,
   HelpCircle,
-  Clock
+  Layers
 } from "lucide-react";
 
 interface BOMState {
   name: string;
   sku: string;
+  category: string;
   supplierCost: number;     
   packagingCost: number;    
   laborCost: number;        
@@ -28,53 +29,52 @@ interface BOMState {
   targetProfitRate: number; 
 }
 
-const PRESET_BOMS = [
-  {
-    name: "1.5mm耐候钢雕刻艺术屏风 (OUT-SCREEN-180)",
-    sku: "OUT-SCREEN-180",
-    supplierCost: 48.50,
-    packagingCost: 6.50,
-    laborCost: 4.00,
-    domesticLogistics: 2.50,
-    customsFee: 1.20,
-    oceanFreight: 14.50,
-    tariff: 5.20,
-    finalDelivery: 8.50,
-    platformFeeRate: 5,
-    targetProfitRate: 28
-  },
-  {
-    name: "0.8mm镀锌板隔热花箱屏风 (PLNT-SCRN-180)",
-    sku: "PLNT-SCRN-180",
-    supplierCost: 65.00,
-    packagingCost: 8.20,
-    laborCost: 5.50,
-    domesticLogistics: 3.00,
-    customsFee: 1.50,
-    oceanFreight: 16.00,
-    tariff: 6.50,
-    finalDelivery: 9.20,
-    platformFeeRate: 5,
-    targetProfitRate: 32
-  },
-  {
-    name: "庭院1.0mm耐候钢大盆 (CORT-PLNT-71)",
-    sku: "CORT-PLNT-71",
-    supplierCost: 38.00,
-    packagingCost: 4.80,
-    laborCost: 3.20,
+import { mockProductData } from "./mockProductData";
+
+const PRESET_BOMS: BOMState[] = mockProductData.map(item => {
+  const baseCost = item.basePriceFob;
+  return {
+    name: item.productName,
+    sku: item.sku,
+    category: item.category,
+    supplierCost: baseCost,
+    packagingCost: Number((baseCost * 0.12).toFixed(2)),
+    laborCost: Number((baseCost * 0.08).toFixed(2)),
     domesticLogistics: 1.80,
-    customsFee: 0.90,
+    customsFee: 1.20,
     oceanFreight: 10.50,
-    tariff: 4.10,
+    tariff: Number((baseCost * 0.12).toFixed(2)),
     finalDelivery: 6.80,
     platformFeeRate: 5,
-    targetProfitRate: 12 
-  }
-];
+    targetProfitRate: 25
+  };
+});
+
+const categoryTranslations: Record<string, string> = {
+  "Garden Planters": "园艺花箱系列 (Planters)",
+  "Plant Stands": "植物花架系列 (Stands)",
+  "Fencing & Screens": "屏风围栏系列 (Screens)",
+  "Garden Decors": "庭院装饰系列 (Decors)",
+  "Garden Edgings": "花园护栏边缘 (Edgings)",
+};
 
 export default function QuotationCenter() {
   const [bom, setBom] = useState<BOMState>(PRESET_BOMS[0]);
+  
+  const categories = Array.from(new Set(PRESET_BOMS.map(item => item.category)));
+  const [activeCategory, setActiveCategory] = useState<string>(
+    PRESET_BOMS[0]?.category || "Garden Planters"
+  );
+
+  const handleCategoryChange = (cat: string) => {
+    setActiveCategory(cat);
+    const firstInCat = PRESET_BOMS.find(item => item.category === cat);
+    if (firstInCat) {
+      setBom(firstInCat);
+    }
+  };
+
+  const filteredPresets = PRESET_BOMS.filter(item => item.category === activeCategory);
 
   
   const [exw, setExw] = useState(0);
@@ -182,22 +182,87 @@ export default function QuotationCenter() {
         </h1>
       </div>
 
-      
-      <div className="flex flex-wrap gap-2">
-        <span className="text-xs font-mono font-semibold text-slate-400 self-center mr-2">快速载入物料模板:</span>
-        {PRESET_BOMS.map((preset, index) => (
-          <button
-            key={index}
-            onClick={() => setBom(preset)}
-            className={`px-3 py-1.5 text-xs rounded-sm border transition-all ${
-              bom.sku === preset.sku 
-                ? "bg-slate-900 border-slate-900 text-white font-medium" 
-                : "bg-white border-slate-200 text-slate-600 hover:border-gold-500/40"
-            }`}
-          >
-            {preset.name} ({preset.sku})
-          </button>
-        ))}
+      {/* 二级菜单分类与产品规格选择 */}
+      <div className="bg-white border border-[#E5E7EB] rounded-sm p-5 space-y-5 shadow-[0_1px_3px_rgba(0,0,0,0.01)]">
+        <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+          <span className="p-1.5 bg-gold-50 text-gold-600 rounded-sm">
+            <Layers className="w-4 h-4" />
+          </span>
+          <div>
+            <h2 className="text-xs font-semibold text-slate-800 uppercase tracking-wider font-mono">
+              产品规格级选型舱 (Double-Level Specification Engine)
+            </h2>
+          </div>
+        </div>
+
+        {/* 1. 一级分类导航 */}
+        <div className="space-y-2">
+          <span className="text-[10px] font-mono font-bold text-slate-400 uppercase flex items-center gap-1">
+            <span>●</span> 一级品类分类 (Primary Category)
+          </span>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+            {categories.map((cat) => {
+              const count = PRESET_BOMS.filter(item => item.category === cat).length;
+              const isActive = activeCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  onClick={() => handleCategoryChange(cat)}
+                  className={`px-3 py-2 text-xs rounded-sm border text-left transition-all flex flex-col justify-between ${
+                    isActive
+                      ? "bg-slate-950 border-slate-950 text-white shadow-sm font-semibold"
+                      : "bg-slate-50 hover:bg-white border-slate-200 text-slate-700 hover:border-gold-500/30"
+                  }`}
+                >
+                  <span className="font-sans truncate">{categoryTranslations[cat] || cat}</span>
+                  <span className={`text-[10px] font-mono mt-1 font-normal ${isActive ? "text-gold-400" : "text-slate-400"}`}>
+                    共 {count} 款规格
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 2. 二级规格选择 (二级菜单) */}
+        <div className="space-y-2 pt-1">
+          <span className="text-[10px] font-mono font-bold text-slate-400 uppercase flex items-center gap-1">
+            <span>●</span> 二级规格与型号菜单 (Secondary SKU / Model Sub-Menu)
+          </span>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-[220px] overflow-y-auto pr-2 custom-scrollbar">
+            {filteredPresets.map((preset) => {
+              const isSelected = bom.sku === preset.sku;
+              return (
+                <button
+                  key={preset.sku}
+                  onClick={() => setBom(preset)}
+                  className={`p-3 rounded-sm border text-left transition-all flex items-start gap-3 relative ${
+                    isSelected
+                      ? "bg-gold-50/20 border-gold-500/60 shadow-xs"
+                      : "bg-white hover:bg-slate-50 border-slate-200 hover:border-slate-300"
+                  }`}
+                >
+                  <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${isSelected ? "bg-gold-500 animate-pulse" : "bg-slate-300"}`} />
+                  <div className="space-y-1 min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-xs font-semibold text-slate-800">{preset.sku}</span>
+                      <span className="text-[10px] font-mono font-bold text-gold-600">${preset.supplierCost.toFixed(2)} FOB</span>
+                    </div>
+                    <p className="text-[11px] text-slate-600 font-medium font-sans truncate leading-normal" title={preset.name}>
+                      {preset.name}
+                    </p>
+                  </div>
+                  {isSelected && (
+                    <div className="absolute top-0 right-0 bg-gold-500 text-slate-950 font-mono font-extrabold text-[8px] px-1.5 py-0.5 rounded-bl-sm uppercase">
+                      ACTIVE
+                    </div>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -208,9 +273,6 @@ export default function QuotationCenter() {
             <div className="bg-slate-50 px-5 py-4 border-b-[0.5px] border-slate-200 flex justify-between items-center">
               <span className="text-xs font-mono font-semibold text-slate-600 uppercase tracking-wider">
                 BOM 产品供应链成本精算矩阵
-              </span>
-              <span className="text-[10px] text-gold-700 font-mono flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5" /> 自动重算已启用
               </span>
             </div>
 
@@ -386,7 +448,6 @@ export default function QuotationCenter() {
           <div className="bg-slate-900 border-[0.5px] border-slate-800 p-6 rounded-sm shadow-[0_4px_12px_rgba(0,0,0,0.15)] text-white space-y-6">
             
             <div className="border-b-[0.5px] border-slate-800 pb-4">
-              <span className="text-[10px] font-mono text-slate-400 uppercase tracking-widest block">外贸精算报价模型</span>
               <h2 className="font-display font-medium text-base text-gold-500 mt-1">
                 FOB & DDP 最终报价精算明细
               </h2>
@@ -504,14 +565,6 @@ export default function QuotationCenter() {
               </div>
             )}
 
-          </div>
-
-          
-          <div className="bg-slate-50 border-[0.5px] border-slate-200 p-4 rounded-sm text-slate-600 text-xs leading-relaxed space-y-1 font-sans">
-            <strong className="text-slate-800 font-medium block">外贸精算名词快速指南</strong>
-            <span>
-              EXW（工厂交货价）仅代表纯产品制造货值；FOB（装运港船上交货）在此基础上承担了集港卡运及起运港口报关开支；而 DDP（完税后交货）则包含了全程国际海空海运费、关税及到门清关派送，是欧美品牌买家高转化、高溢价的首选商业条件。
-            </span>
           </div>
 
         </div>

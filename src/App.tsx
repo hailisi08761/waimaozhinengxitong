@@ -37,21 +37,13 @@ import MapsLeadRadar from "./components/MapsLeadRadar";
 import ProductLibrary from "./components/ProductLibrary";
 import CostEstimator from "./components/CostEstimator";
 
-const TENANT_COMPANIES = [
-  { name: "智能外贸制造集团", code: "宁波总部", logo: "⚜️" },
-  { name: "绿包环保包装有限公司", code: "广东分部", logo: "🌿" },
-  { name: "奢雅生态木业", code: "四川木工基地", logo: "🪵" }
-];
-
 export default function App() {
   const [activeView, setActiveView] = useState<ViewType>(ViewType.DASHBOARD);
-  const [selectedCompany, setSelectedCompany] = useState(TENANT_COMPANIES[0]);
-  const [showCompanyMenu, setShowCompanyMenu] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCustomerName, setSelectedCustomerName] = useState("");
-  const [currentEstimatedProduct, setCurrentEstimatedProduct] = useState("环保包装盒");
+  const [currentEstimatedProduct, setCurrentEstimatedProduct] = useState("Corten Steel Tapered Square Planter (71x30x71cm)");
 
   
   useEffect(() => {
@@ -135,40 +127,18 @@ export default function App() {
         
         <div className="flex flex-col flex-1 min-h-0">
           
-          <div className="p-4 border-b border-slate-800 relative">
-            <div 
-              onClick={() => setShowCompanyMenu(!showCompanyMenu)}
-              className="flex items-center justify-between p-2 hover:bg-slate-800/60 transition-colors duration-200 rounded-md cursor-pointer"
-            >
-              <div className="flex items-center gap-3">
-                <span className="text-base bg-slate-800 w-7 h-7 rounded-sm flex items-center justify-center border border-slate-700">
-                  {selectedCompany.logo}
-                </span>
-                <div>
-                  <h2 className="text-xs font-semibold text-white tracking-tight">{selectedCompany.name}</h2>
-                  <p className="text-[10px] text-slate-400 font-mono mt-0.5">{selectedCompany.code}</p>
-                </div>
-              </div>
-              <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
+          <div className="p-5 border-b border-slate-800 flex items-center gap-3 select-none">
+            <div className="w-8 h-8 rounded-md bg-gold-500 text-slate-900 font-extrabold flex items-center justify-center text-sm font-display tracking-widest shadow-sm">
+              H
             </div>
-
-            {showCompanyMenu && (
-              <div className="absolute left-4 right-4 top-16 bg-slate-800 border border-slate-700 p-1.5 rounded-md shadow-lg z-50 text-xs text-slate-300">
-                {TENANT_COMPANIES.map((company, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => {
-                      setSelectedCompany(company);
-                      setShowCompanyMenu(false);
-                    }}
-                    className="w-full text-left p-2 hover:bg-slate-700/60 transition-colors rounded-sm flex items-center justify-between"
-                  >
-                    <span className="font-medium text-slate-200">{company.name} ({company.code})</span>
-                    <span>{company.logo}</span>
-                  </button>
-                ))}
-              </div>
-            )}
+            <div className="flex flex-col">
+              <span className="text-sm font-extrabold text-white tracking-[0.25em] font-display">
+                HAMAN
+              </span>
+              <span className="text-[9px] text-slate-500 font-mono tracking-wider uppercase">
+                Global Sourcing
+              </span>
+            </div>
           </div>
 
           <nav className="flex-1 overflow-y-auto px-3.5 py-4 space-y-1.5 scrollbar-none">

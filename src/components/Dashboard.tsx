@@ -4,6 +4,7 @@ import {
   ComposedChart, 
   Bar, 
   Line, 
+  Area,
   XAxis, 
   YAxis, 
   CartesianGrid, 
@@ -24,32 +25,29 @@ import {
 } from "lucide-react";
 import { ViewType } from "../types";
 
-
-const stats = [
-  { id: "total-customers", title: "客群总数", value: "142", change: "较上月 +12%", icon: Users, color: "text-gold-500" },
-  { id: "pending-followup", title: "待跟进买家", value: "18", change: "4 个高优先级", icon: Clock, color: "text-rose-500" },
-  { id: "active-quotations", title: "进行中报价单", value: "36", change: "总价值 $184,500", icon: FileText, color: "text-gold-500" },
-  { id: "order-volume", title: "累计出口额", value: "$389,400", change: "同比增长 +24%", icon: DollarSign, color: "text-emerald-600" },
-  { id: "net-profit", title: "净利润 (YTD)", value: "$74,800", change: "平均利润率 19.2%", icon: TrendingUp, color: "text-indigo-600" },
-  { id: "active-suppliers", title: "货源供应商", value: "29", change: "1688 深度验厂", icon: Briefcase, color: "text-slate-600" },
-];
-
-const chartData = [
-  { month: "1月", Orders: 18000, Profit: 3400 },
-  { month: "2月", Orders: 24000, Profit: 4800 },
-  { month: "3月", Orders: 32000, Profit: 6100 },
-  { month: "4月", Orders: 28000, Profit: 5200 },
-  { month: "5月", Orders: 45000, Profit: 9200 },
-  { month: "6月", Orders: 54000, Profit: 11500 },
-  { month: "7月", Orders: 62000, Profit: 12800 },
-];
-
-const urgentNotifications = [
-  { id: "notif-1", title: "超过 3 天未跟进", desc: "Lucas Meyer (德国 Vitra Group) 尚未回复报价单 QT-89102", type: "idle", time: "3天前", status: "高优先级" },
-  { id: "notif-2", title: "Alibaba 平台新询盘", desc: "询单：定制降解环保高端硬纸盒 (20,000 套)", type: "inquiry", time: "2小时前", status: "新增" },
-  { id: "notif-3", title: "BOM 采购降价通知", desc: "1688 合作商 '义乌市环绿包装有限公司' 批量价更新，降幅 -8%", type: "supplier", time: "5小时前", status: "价格更新" },
-  { id: "notif-4", title: "出口单证已签署", desc: "客户 Austin Wood (美国 SustainPack) 已电签商业发票 CI-7729", type: "document", time: "1天前", status: "已签署" },
-];
+const CustomTooltip = ({ active, payload, label }: any) => {
+  if (active && payload && payload.length) {
+    return (
+      <div className="bg-white border border-[#E5E7EB] p-3 rounded-md shadow-[0_4px_12px_rgba(0,0,0,0.05)] font-sans text-xs space-y-1.5 min-w-[140px]">
+        <p className="font-semibold text-slate-400 font-mono text-[10px] uppercase tracking-wider">{label}</p>
+        <div className="space-y-1">
+          {payload.map((item: any, index: number) => (
+            <div key={index} className="flex items-center justify-between gap-3">
+              <span className="flex items-center gap-1.5 text-slate-600">
+                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: item.color || item.stroke }} />
+                {item.name}
+              </span>
+              <span className="font-mono font-bold text-slate-800">
+                ${Number(item.value).toLocaleString()}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+  return null;
+};
 
 interface DashboardProps {
   onNavigate: (view: ViewType) => void;
@@ -57,6 +55,231 @@ interface DashboardProps {
 }
 
 export default function Dashboard({ onNavigate, setSelectedCustomerName }: DashboardProps) {
+  const [isDemoActive, setIsDemoActive] = React.useState(() => localStorage.getItem("demo_data_active") === "true");
+  const [customers, setCustomers] = React.useState<any[]>([]);
+  const [documents, setDocuments] = React.useState<any[]>([]);
+  const [timeframe, setTimeframe] = React.useState<"7months" | "30days">("7months");
+
+  const loadData = () => {
+    const demo = localStorage.getItem("demo_data_active") === "true";
+    setIsDemoActive(demo);
+
+    // Load Customers
+    const baseCustomers = demo ? [
+      { id: "cust-1", name: "Siobhan O'Connor", company: "Éire Beauty Group", country: "爱尔兰 (Ireland)", countryCode: "IE", email: "siobhan@eirebeauty.ie", whatsapp: "+353 87 123 4567", source: "阿里询盘 (Alibaba)", status: "NEGOTIATING", createdAt: "2026-07-01" },
+      { id: "cust-2", name: "Lucas Meyer", company: "Vitra Sourcing", country: "德国 (Germany)", countryCode: "DE", email: "l.meyer@vitrasourcing.de", whatsapp: "+49 172 9876543", source: "广交会展会", status: "QUOTED", createdAt: "2026-06-28" },
+      { id: "cust-3", name: "Austin Wood", company: "SustainPack US", country: "美国 (United States)", countryCode: "US", email: "a.wood@sustainpack.com", whatsapp: "+1 (555) 342-9988", source: "自主开发", status: "WON", createdAt: "2026-05-15" },
+      { id: "cust-4", name: "Khalid Al-Mansoori", company: "Aura Premium Goods", country: "阿联酋迪拜 (UAE)", countryCode: "AE", email: "khalid@aurapremium.ae", whatsapp: "+971 50 888 7766", source: "阿里询盘 (Alibaba)", status: "SAMPLED", createdAt: "2026-07-03" },
+      { id: "cust-5", name: "Haruto Sato", company: "Koyoto Sourcing", country: "日本 (Japan)", countryCode: "JP", email: "sato@kyotosource.co.jp", whatsapp: "+81 90 5555 4433", source: "谷歌官网 SEO", status: "NEW", createdAt: "2026-07-08" },
+    ] : [];
+
+    const localCust = localStorage.getItem("imported_radar_customers");
+    let loadedCustomers = [...baseCustomers];
+    if (localCust) {
+      try {
+        const parsed = JSON.parse(localCust);
+        const uniqueParsed = parsed.filter((pc: any) => !baseCustomers.some(c => c.id === pc.id));
+        loadedCustomers = [...baseCustomers, ...uniqueParsed];
+      } catch (e) {}
+    }
+    setCustomers(loadedCustomers);
+
+    // Load Documents
+    const baseDocs = demo ? [
+      { id: "doc-1", type: "PI", code: "PI-2026-EIRE901", customerName: "Siobhan O'Connor", companyName: "Éire Beauty Group", date: "2026-07-11", totalAmount: 14550.00, status: "已发送 Sent" },
+      { id: "doc-2", type: "CI", code: "CI-2026-SUST505", customerName: "Austin Wood", companyName: "SustainPack US", date: "2026-06-15", totalAmount: 38940.00, status: "已发送 Sent" }
+    ] : [];
+
+    const localDocs = localStorage.getItem("imported_export_documents");
+    let loadedDocs = [...baseDocs];
+    if (localDocs) {
+      try {
+        const parsed = JSON.parse(localDocs);
+        const uniqueParsed = parsed.filter((p: any) => !baseDocs.some(bd => bd.id === p.id));
+        loadedDocs = [...baseDocs, ...uniqueParsed];
+      } catch (e) {}
+    }
+    setDocuments(loadedDocs);
+  };
+
+  React.useEffect(() => {
+    loadData();
+    window.addEventListener("app_data_changed", loadData);
+    window.addEventListener("storage", loadData);
+    return () => {
+      window.removeEventListener("app_data_changed", loadData);
+      window.removeEventListener("storage", loadData);
+    };
+  }, []);
+
+  const totalCustomers = customers.length;
+  const pendingFollowups = customers.filter(c => c.status !== "WON").length;
+  const activeQuotes = documents.filter(d => d.type === "PI").length;
+  
+  const orderVolumeVal = documents.reduce((acc, d) => acc + (d.totalAmount || 0), 0);
+  const netProfitVal = orderVolumeVal * 0.192; // 19.2% profit margin
+
+  const dynamicStats = [
+    { 
+      id: "total-customers", 
+      title: "客群总数", 
+      value: String(totalCustomers), 
+      change: isDemoActive ? "较上月 +12%" : `共 ${totalCustomers} 位已建档客户`, 
+      icon: Users, 
+      color: "text-gold-500",
+      view: ViewType.CRM_CLIENTS
+    },
+    { 
+      id: "pending-followup", 
+      title: "待跟进买家", 
+      value: String(pendingFollowups), 
+      change: isDemoActive ? "4 个高优先级" : `剩余 ${pendingFollowups} 位待开发`, 
+      icon: Clock, 
+      color: "text-rose-500",
+      view: ViewType.FOLLOW_UP
+    },
+    { 
+      id: "active-quotations", 
+      title: "进行中形式发票 (PI)", 
+      value: String(activeQuotes), 
+      change: isDemoActive ? "总价值 $184,500" : `共生成 ${activeQuotes} 份报价`, 
+      icon: FileText, 
+      color: "text-gold-500",
+      view: ViewType.DOCUMENT_CENTER
+    },
+    { 
+      id: "order-volume", 
+      title: "累计出口额", 
+      value: `$${orderVolumeVal.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`, 
+      change: isDemoActive ? "同比增长 +24%" : `实时成交单证总值`, 
+      icon: DollarSign, 
+      color: "text-emerald-600",
+      view: ViewType.DOCUMENT_CENTER
+    },
+    { 
+      id: "net-profit", 
+      title: "净利润 (YTD)", 
+      value: `$${netProfitVal.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`, 
+      change: isDemoActive ? "平均利润率 19.2%" : `估算综合毛利率 19.2%`, 
+      icon: TrendingUp, 
+      color: "text-indigo-600",
+      view: ViewType.QUOTATION_CENTER
+    },
+  ];
+
+  const getChartData = () => {
+    if (timeframe === "30days") {
+      return [
+        { month: "5-12", Orders: 12000, Profit: 2304 },
+        { month: "5-19", Orders: 15400, Profit: 2956 },
+        { month: "5-26", Orders: 18900, Profit: 3628 },
+        { month: "6-02", Orders: 14500, Profit: 2784 },
+        { month: "6-09", Orders: 22000, Profit: 4224 },
+        { month: "6-16", Orders: 24500, Profit: 4704 },
+        { month: "6-23", Orders: 19800, Profit: 3801 },
+        { month: "6-30", Orders: 28500, Profit: 5472 },
+        { month: "7-07", Orders: 32000, Profit: 6144 },
+        { month: "7-14", Orders: 35000, Profit: 6720 },
+      ];
+    }
+
+    if (isDemoActive) {
+      return [
+        { month: "1月", Orders: 18000, Profit: 3400 },
+        { month: "2月", Orders: 24000, Profit: 4800 },
+        { month: "3月", Orders: 32000, Profit: 6100 },
+        { month: "4月", Orders: 28000, Profit: 5200 },
+        { month: "5月", Orders: 45000, Profit: 9200 },
+        { month: "6月", Orders: 54000, Profit: 11500 },
+        { month: "7月", Orders: 62000, Profit: 12800 },
+      ];
+    }
+    
+    const totalDocsVal = documents.reduce((acc, d) => acc + (d.totalAmount || 0), 0);
+    if (totalDocsVal === 0) {
+      return [
+        { month: "5月", Orders: 0, Profit: 0 },
+        { month: "6月", Orders: 0, Profit: 0 },
+        { month: "7月", Orders: 0, Profit: 0 },
+      ];
+    }
+    
+    return [
+      { month: "5月", Orders: Number((totalDocsVal * 0.2).toFixed(0)), Profit: Number((totalDocsVal * 0.2 * 0.192).toFixed(0)) },
+      { month: "6月", Orders: Number((totalDocsVal * 0.35).toFixed(0)), Profit: Number((totalDocsVal * 0.35 * 0.192).toFixed(0)) },
+      { month: "7月", Orders: Number((totalDocsVal * 0.45).toFixed(0)), Profit: Number((totalDocsVal * 0.45 * 0.192).toFixed(0)) },
+    ];
+  };
+
+  const getNotifications = () => {
+    if (isDemoActive) {
+      return [
+        { id: "notif-1", title: "超过 3 天未跟进", desc: "Lucas Meyer (德国 Vitra Group) 尚未回复耐候钢屏风报价单 QT-89102", type: "idle", time: "3天前", status: "高优先级", name: "Lucas Meyer" },
+        { id: "notif-2", title: "Alibaba 平台新询盘", desc: "询单：定制耐候钢景观花箱 (500 套)", type: "inquiry", time: "2小时前", status: "新增", name: "Siobhan O'Connor" },
+        { id: "notif-3", title: "BOM 采购降价通知", desc: "1688 合作商 '宁波精工庭院五金实业厂' 钢材批量价更新，降幅 -8%", type: "supplier", time: "5小时前", status: "价格更新", name: "" },
+        { id: "notif-4", title: "出口单证已签署", desc: "客户 Austin Wood (美国 SustainPack) 已电签耐候钢花盆形式发票 CI-7729", type: "document", time: "1天前", status: "已签署", name: "Austin Wood" },
+      ];
+    }
+
+    const list: any[] = [];
+    if (customers.length > 0) {
+      const pendingCusts = customers.filter(c => c.status !== "WON");
+      const wonCusts = customers.filter(c => c.status === "WON");
+
+      if (pendingCusts.length > 0) {
+        const firstPending = pendingCusts[0];
+        list.push({
+          id: `notif-cust-${firstPending.id}`,
+          title: "跟进意向买家",
+          desc: `${firstPending.name} (${firstPending.company}) 尚未签署正式形式发票，建议使用 AI 写信进行意向锁单。`,
+          type: "idle",
+          time: "1天前",
+          status: "高优先级",
+          name: firstPending.name
+        });
+      }
+
+      const lastCust = customers[customers.length - 1];
+      list.push({
+        id: `notif-new-${lastCust.id}`,
+        title: `${lastCust.source} 渠道新导入客资`,
+        desc: `已扫描解析到来自 ${lastCust.country} 的 ${lastCust.name}，建议一键发送询盘分析。`,
+        type: "inquiry",
+        time: "刚刚",
+        status: "新增",
+        name: lastCust.name
+      });
+
+      if (wonCusts.length > 0) {
+        const firstWon = wonCusts[0];
+        list.push({
+          id: `notif-won-${firstWon.id}`,
+          title: "出口形式发票已归档",
+          desc: `客户 ${firstWon.name} (${firstWon.company}) 的形式发票 (PI) 及备忘录均已签署成功。`,
+          type: "document",
+          time: "2天前",
+          status: "已签署",
+          name: firstWon.name
+        });
+      }
+    }
+
+    list.push({
+      id: "notif-market",
+      title: "原料钢材指数变动",
+      desc: "LME 热卷耐候钢出厂基准指数波动 -1.5%，BOM 测算中心已自动完成成本重算。",
+      type: "supplier",
+      time: "4小时前",
+      status: "价格更新",
+      name: ""
+    });
+
+    return list.slice(0, 4);
+  };
+
+  const chartData = getChartData();
+  const urgentNotifications = getNotifications();
+
   return (
     <div className="space-y-8 animate-fade-in" id="dashboard-view-container">
       
@@ -74,28 +297,32 @@ export default function Dashboard({ onNavigate, setSelectedCustomerName }: Dashb
       </div>
 
       
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {stats.map((stat) => {
+      {/* Stat Cards Row */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        {dynamicStats.map((stat) => {
           const Icon = stat.icon;
           return (
             <div 
               key={stat.id}
-              className="bg-white border-[0.5px] border-slate-200 p-5 rounded-sm hover:border-gold-500/40 transition-all duration-300 shadow-[0_1px_3px_rgba(0,0,0,0.02)] relative group"
+              onClick={() => onNavigate(stat.view)}
+              className="bg-white border-[0.5px] border-slate-200 p-5 rounded-md hover:border-gold-500/40 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 shadow-[0_1px_3px_rgba(0,0,0,0.01)] relative group cursor-pointer flex flex-col justify-between"
             >
-              <div className="flex justify-between items-start">
-                <div>
-                  <p className="text-xs font-medium text-slate-500 tracking-wide uppercase">{stat.title}</p>
-                  <p className="text-2xl font-display font-semibold text-slate-900 mt-2 tracking-tight">
-                    {stat.value}
-                  </p>
-                </div>
-                <div className={`p-2 bg-slate-50 rounded-sm group-hover:bg-gold-50 transition-colors duration-300`}>
-                  <Icon className={`w-5 h-5 ${stat.color} group-hover:text-gold-500 transition-colors duration-300`} />
+              <div>
+                <div className="flex justify-between items-start">
+                  <div>
+                    <p className="text-[10px] font-semibold text-slate-400 tracking-wider uppercase font-sans">{stat.title}</p>
+                    <p className="text-xl font-display font-bold text-slate-900 mt-2 tracking-tight">
+                      {stat.value}
+                    </p>
+                  </div>
+                  <div className={`p-2 bg-slate-50/50 rounded-md group-hover:bg-gold-50/50 transition-colors duration-300`}>
+                    <Icon className={`w-4 h-4 ${stat.color} group-hover:text-gold-500 transition-colors duration-300`} />
+                  </div>
                 </div>
               </div>
-              <div className="mt-4 flex items-center justify-between text-xs">
+              <div className="mt-4 pt-3 border-t-[0.5px] border-slate-50 flex items-center justify-between text-[11px]">
                 <span className="text-slate-400 font-mono">{stat.change}</span>
-                <span className="text-slate-300 group-hover:text-gold-500 transition-colors duration-300 font-mono flex items-center gap-1">
+                <span className="text-slate-400 group-hover:text-gold-600 transition-colors duration-300 font-mono font-medium flex items-center gap-0.5">
                   查看详情 <ArrowUpRight className="w-3 h-3" />
                 </span>
               </div>
@@ -108,32 +335,73 @@ export default function Dashboard({ onNavigate, setSelectedCustomerName }: Dashb
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
         
-        <div className="lg:col-span-8 bg-white border-[0.5px] border-slate-200 p-6 rounded-sm shadow-[0_1px_3px_rgba(0,0,0,0.02)] flex flex-col justify-between">
-          <div className="flex justify-between items-center mb-6">
+        <div className="lg:col-span-8 bg-white border-[0.5px] border-slate-200 p-6 rounded-md shadow-[0_1px_3px_rgba(0,0,0,0.01)] flex flex-col justify-between">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
             <div>
-              <h2 className="font-display font-medium text-base text-slate-900">
+              <h2 className="font-display font-semibold text-base text-slate-900">
                 营收与利润对比分析
               </h2>
-              <p className="text-xs text-slate-400">对比分析累计出口订单总额与扣除各项供应链开支后的净利润空间</p>
+              <p className="text-xs text-slate-400 mt-0.5">对比分析累计出口订单总额与扣除各项供应链开支后的净利润空间</p>
             </div>
-            <div className="flex space-x-3 text-xs font-mono">
-              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 bg-gold-500 rounded-sm"></span>订单总额 (美元)</span>
-              <span className="flex items-center gap-1.5"><span className="w-2.5 h-1 bg-slate-900 inline-block rounded-sm"></span>出口净利润 (美元)</span>
+            
+            <div className="flex items-center space-x-3 self-stretch sm:self-auto justify-between sm:justify-end">
+              <div className="relative">
+                <select
+                  value={timeframe}
+                  onChange={(e) => setTimeframe(e.target.value as any)}
+                  className="bg-white border-[0.5px] border-slate-200 px-3 py-1.5 text-xs font-mono font-medium text-slate-600 hover:border-gold-500/40 focus:border-gold-500 outline-none rounded-md cursor-pointer appearance-none pr-8 shadow-[0_1px_2px_rgba(0,0,0,0.02)]"
+                >
+                  <option value="7months">7个月 (7 Months)</option>
+                  <option value="30days">30天 (30 Days)</option>
+                </select>
+                <span className="pointer-events-none absolute right-2.5 inset-y-0 flex items-center text-slate-400 text-[10px]">▼</span>
+              </div>
+              
+              <div className="hidden sm:flex space-x-3 text-[10px] font-mono font-medium text-slate-500">
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 bg-[#C5A880] rounded-[2px] inline-block"></span>
+                  出口订单总额
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 bg-[#0F172A] rounded-[2px] inline-block"></span>
+                  出口净利润
+                </span>
+              </div>
             </div>
           </div>
 
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+              <ComposedChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="colorProfit" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#0F172A" stopOpacity={0.15}/>
+                    <stop offset="95%" stopColor="#0F172A" stopOpacity={0.01}/>
+                  </linearGradient>
+                </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
-                <XAxis dataKey="month" stroke="#94A3B8" fontSize={11} tickLine={false} />
-                <YAxis stroke="#94A3B8" fontSize={11} tickLine={false} axisLine={false} />
-                <Tooltip 
-                  contentStyle={{ background: "#FFFFFF", border: "0.5px solid #E2E8F0", fontSize: "12px", fontFamily: "sans-serif" }} 
-                  labelClassName="font-bold text-slate-800"
+                <XAxis dataKey="month" stroke="#94A3B8" fontSize={11} tickLine={false} axisLine={false} dy={8} />
+                <YAxis stroke="#94A3B8" fontSize={11} tickLine={false} axisLine={false} dx={-4} />
+                <Tooltip content={<CustomTooltip />} />
+                <Bar 
+                  name="出口订单总额" 
+                  dataKey="Orders" 
+                  fill="#C5A880" 
+                  fillOpacity={0.85} 
+                  radius={[3, 3, 0, 0]} 
+                  barSize={24} 
                 />
-                <Bar dataKey="Orders" name="出口订单总额" fill="#C5A880" radius={[2, 2, 0, 0]} barSize={24} />
-                <Line type="monotone" dataKey="Profit" name="出口净利润" stroke="#1A1A1A" strokeWidth={2.5} dot={{ r: 4, strokeWidth: 2, fill: "#FFFFFF" }} />
+                <Area 
+                  type="monotone" 
+                  name="出口净利润" 
+                  dataKey="Profit" 
+                  stroke="#0F172A" 
+                  strokeWidth={2.5} 
+                  fillOpacity={1} 
+                  fill="url(#colorProfit)" 
+                  dot={{ r: 4, strokeWidth: 2, fill: "#FFFFFF", stroke: "#0F172A" }} 
+                  activeDot={{ r: 6, strokeWidth: 0, fill: "#0F172A" }} 
+                />
               </ComposedChart>
             </ResponsiveContainer>
           </div>
@@ -169,7 +437,9 @@ export default function Dashboard({ onNavigate, setSelectedCustomerName }: Dashb
                   className="group relative flex flex-col p-3 border-[0.5px] border-slate-100 bg-slate-50/40 hover:bg-white hover:border-gold-500/30 transition-all duration-300 rounded-sm cursor-pointer"
                   onClick={() => {
                     if (notif.type === "idle") {
-                      if (setSelectedCustomerName) setSelectedCustomerName("Lucas Meyer");
+                      if (setSelectedCustomerName && notif.name) {
+                        setSelectedCustomerName(notif.name);
+                      }
                       onNavigate(ViewType.FOLLOW_UP);
                     } else if (notif.type === "inquiry") {
                       onNavigate(ViewType.INQUIRY_ANALYZER);
@@ -218,23 +488,6 @@ export default function Dashboard({ onNavigate, setSelectedCustomerName }: Dashb
       </div>
 
       
-      <div className="bg-gold-50/30 border-[0.5px] border-gold-100 p-5 rounded-sm flex flex-col md:flex-row justify-between items-start md:items-center">
-        <div className="space-y-1">
-          <p className="text-xs font-mono text-gold-700 tracking-wider uppercase font-semibold">环保高端合规标准 ECO-LUXURY</p>
-          <h3 className="text-sm font-display font-medium text-slate-800">
-            FSC 采伐采标及可降解资质一键式查验
-          </h3>
-          <p className="text-xs text-slate-500">
-            您当前采购的包装货源平均已达到 <strong className="text-emerald-700">92% 的环保合规指数</strong>。选用带 FSC、GRS 或 OEKO-TEX 认证的包材，能有效突破欧美高端品牌准入门槛，大幅提升客户转化。
-          </p>
-        </div>
-        <button 
-          onClick={() => onNavigate(ViewType.SUPPLY_CHAIN)}
-          className="mt-4 md:mt-0 text-xs bg-slate-900 text-white hover:bg-gold-600 px-4 py-2 rounded-sm transition-colors font-medium"
-        >
-          查验货源与供应链
-        </button>
-      </div>
     </div>
   );
 }

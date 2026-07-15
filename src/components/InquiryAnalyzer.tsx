@@ -397,16 +397,9 @@ export default function InquiryAnalyzer() {
       {/* Page Header */}
       <div className="border-b-[0.5px] border-slate-200 pb-5 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
         <div>
-          <span className="bg-gold-500/10 text-gold-700 text-[10px] font-mono font-bold px-2 py-0.5 rounded-sm uppercase border border-gold-500/20 tracking-wider">
-            Module 01 · Highest Priority Agent
-          </span>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-2 mt-1">
-            <Sparkles className="w-5.5 h-5.5 text-gold-500" />
-            外贸智能报价 Agent (Smart Quotation Agent)
+          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 mt-1">
+            外贸智能报价
           </h1>
-          <p className="text-xs text-slate-500 mt-1">
-            智能解析买家询盘 specification、自动对齐企业产品资料库、秒级测算 EXW/FOB/DDP 出海报价并输出标准 PI 形式发票与英文沟通回复。
-          </p>
         </div>
 
         {/* Currency Toggle */}
@@ -419,7 +412,6 @@ export default function InquiryAnalyzer() {
                 : "text-slate-500 hover:text-slate-800"
             }`}
           >
-            <DollarSign className="w-3.5 h-3.5" />
             USD 美元
           </button>
           <button
@@ -430,7 +422,6 @@ export default function InquiryAnalyzer() {
                 : "text-slate-500 hover:text-slate-800"
             }`}
           >
-            <span className="font-sans text-xs">¥</span>
             CNY 人民币
           </button>
         </div>
@@ -462,7 +453,6 @@ export default function InquiryAnalyzer() {
                     : "border-transparent text-slate-400 hover:text-slate-600"
                 }`}
               >
-                <Upload className="w-3.5 h-3.5" />
                 上传规格说明书 (PDF/Excel/Image)
               </button>
             </div>
@@ -499,7 +489,6 @@ export default function InquiryAnalyzer() {
                     <div className="relative">
                       <div className="w-12 h-12 border-4 border-slate-100 rounded-full"></div>
                       <div className="absolute top-0 left-0 w-12 h-12 border-4 border-t-gold-500 rounded-full animate-spin"></div>
-                      <FileText className="w-5 h-5 text-gold-500 absolute top-3.5 left-3.5 animate-pulse" />
                     </div>
                     <div className="w-full max-w-xs space-y-1">
                       <div className="flex justify-between text-[11px] font-mono text-slate-600">
@@ -524,13 +513,12 @@ export default function InquiryAnalyzer() {
                         : "border-slate-300 bg-slate-50/50 hover:bg-slate-50"
                     }`}
                   >
-                    <Upload className="w-8 h-8 text-slate-400 mb-2.5" />
                     <span className="text-xs font-semibold text-slate-700 block">拖拽 PDF, Excel, Word 或规格图片到此</span>
                     <span className="text-[11px] text-slate-400 block mt-1 font-sans">或点击此处在本地文件资源管理器中选择</span>
                     <div className="flex gap-2.5 mt-4">
-                      <span className="flex items-center gap-1 text-[10px] bg-red-50 text-red-700 border border-red-100 px-2 py-0.5 rounded-sm font-mono"><FileText className="w-3 h-3" /> PDF规格</span>
-                      <span className="flex items-center gap-1 text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-100 px-2 py-0.5 rounded-sm font-mono"><FileSpreadsheet className="w-3 h-3" /> EXCEL表</span>
-                      <span className="flex items-center gap-1 text-[10px] bg-blue-50 text-blue-700 border border-blue-100 px-2 py-0.5 rounded-sm font-mono"><FileImage className="w-3 h-3" /> JPG/PNG</span>
+                      <span className="flex items-center gap-1 text-[10px] bg-red-50 text-red-700 border border-red-100 px-2 py-0.5 rounded-sm font-mono">PDF规格</span>
+                      <span className="flex items-center gap-1 text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-100 px-2 py-0.5 rounded-sm font-mono">EXCEL表</span>
+                      <span className="flex items-center gap-1 text-[10px] bg-blue-50 text-blue-700 border border-blue-100 px-2 py-0.5 rounded-sm font-mono">JPG/PNG</span>
                     </div>
                     <input
                       type="file"
@@ -553,12 +541,11 @@ export default function InquiryAnalyzer() {
               >
                 {loading ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin text-white" />
+                    <div className="w-4 h-4 border-2 border-slate-400 border-t-white rounded-full animate-spin shrink-0"></div>
                     <span>智能识别与产品库对齐中 (Extracting & Aligning)...</span>
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-4 h-4 text-gold-500" />
                     <span>1键启动智能解析并生成报价单</span>
                   </>
                 )}
@@ -569,7 +556,7 @@ export default function InquiryAnalyzer() {
           {/* Quick Presets Selection */}
           <div className="space-y-2.5">
             <span className="text-xs font-mono font-medium text-slate-400 block uppercase">
-              💡 典型行业真实采购询盘模板 (快速体验)
+              典型行业真实采购询盘模板 (快速体验)
             </span>
             <div className="space-y-2">
               {PRESETS.map((preset, index) => (
@@ -590,7 +577,6 @@ export default function InquiryAnalyzer() {
                       {preset.text.replace(/\n/g, " ").slice(0, 100)}...
                     </span>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-gold-500 transition-transform shrink-0" />
                 </button>
               ))}
             </div>
@@ -601,16 +587,12 @@ export default function InquiryAnalyzer() {
         <div className="lg:col-span-7 space-y-6">
           {error && (
             <div className="p-3 bg-rose-50 border-[0.5px] border-rose-200 text-rose-700 text-xs rounded-sm flex items-start gap-2 animate-fade-in">
-              <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-rose-600" />
               <span>{error}</span>
             </div>
           )}
 
           {!analysis && !loading && (
             <div className="h-full border-[0.5px] border-dashed border-slate-300 bg-slate-50/50 rounded-sm p-8 flex flex-col items-center justify-center text-center space-y-4 min-h-[500px]">
-              <div className="p-4 bg-white rounded-full border border-slate-200 shadow-xs">
-                <Sparkles className="w-8 h-8 text-slate-300 animate-pulse" />
-              </div>
               <div className="space-y-1 max-w-sm">
                 <h3 className="font-display font-semibold text-slate-700 text-sm">智能外贸业务工作台</h3>
                 <p className="text-xs text-slate-500 leading-relaxed font-sans">
@@ -624,7 +606,6 @@ export default function InquiryAnalyzer() {
             <div className="h-full border border-slate-200 bg-white rounded-sm p-8 flex flex-col items-center justify-center text-center space-y-4 min-h-[500px] animate-pulse">
               <div className="relative">
                 <div className="w-16 h-16 border-2 border-slate-100 border-t-gold-500 rounded-full animate-spin"></div>
-                <Sparkles className="w-6 h-6 text-gold-500 absolute top-5 left-5 animate-pulse" />
               </div>
               <div className="space-y-2 max-w-xs">
                 <h3 className="text-xs font-mono text-slate-500 uppercase tracking-widest font-bold">深度解析商业情报中...</h3>
@@ -648,7 +629,6 @@ export default function InquiryAnalyzer() {
                       : "border-transparent text-slate-500 hover:text-slate-800"
                   }`}
                 >
-                  <Globe className="w-4 h-4" />
                   交易情报分析
                 </button>
                 <button
@@ -659,7 +639,6 @@ export default function InquiryAnalyzer() {
                       : "border-transparent text-slate-500 hover:text-slate-800"
                   }`}
                 >
-                  <Sliders className="w-4 h-4 text-gold-500 animate-pulse" />
                   智能自动报价
                 </button>
                 <button
@@ -670,7 +649,6 @@ export default function InquiryAnalyzer() {
                       : "border-transparent text-slate-500 hover:text-slate-800"
                   }`}
                 >
-                  <FileText className="w-4 h-4 text-amber-600" />
                   形式发票草稿 (PI)
                 </button>
                 <button
@@ -681,7 +659,6 @@ export default function InquiryAnalyzer() {
                       : "border-transparent text-slate-500 hover:text-slate-800"
                   }`}
                 >
-                  <Mail className="w-4 h-4 text-blue-500" />
                   邮件自动回复
                 </button>
               </div>
@@ -698,7 +675,6 @@ export default function InquiryAnalyzer() {
                         AI 提取询盘成交契机 (B2B Transaction Elements)
                       </h3>
                       <div className="flex items-center gap-1 text-[10px] text-emerald-600 font-mono font-medium px-2 py-0.5 bg-emerald-50 border border-emerald-100 rounded-sm">
-                        <ClipboardCheck className="w-3.5 h-3.5" />
                         分析完成
                       </div>
                     </div>
@@ -707,35 +683,35 @@ export default function InquiryAnalyzer() {
                     <div className="grid grid-cols-2 gap-4">
                       
                       <div className="p-3.5 bg-slate-50/75 border-[0.5px] border-slate-200 rounded-sm space-y-1">
-                        <span className="text-[10px] font-mono text-slate-400 block uppercase font-bold">🎯 拟采购产品 (Product)</span>
+                        <span className="text-[10px] font-mono text-slate-400 block uppercase font-bold">拟采购产品 (Product)</span>
                         <span className="text-xs font-bold text-slate-800 block truncate">
                           {analysis.product || "户外精选大货"}
                         </span>
                       </div>
 
                       <div className="p-3.5 bg-slate-50/75 border-[0.5px] border-slate-200 rounded-sm space-y-1">
-                        <span className="text-[10px] font-mono text-slate-400 block uppercase font-bold">📦 预估订单量 (Quantity)</span>
+                        <span className="text-[10px] font-mono text-slate-400 block uppercase font-bold">预估订单量 (Quantity)</span>
                         <span className="text-xs font-bold text-slate-800 block font-mono">
                           {analysis.predictedQuantity ? analysis.predictedQuantity.toLocaleString() : "500"} 套 / pcs
                         </span>
                       </div>
 
                       <div className="p-3.5 bg-slate-50/75 border-[0.5px] border-slate-200 rounded-sm space-y-1">
-                        <span className="text-[10px] font-mono text-slate-400 block uppercase font-bold">🌍 目的市场港口 (Target Market)</span>
+                        <span className="text-[10px] font-mono text-slate-400 block uppercase font-bold">目的市场港口 (Target Market)</span>
                         <span className="text-xs font-bold text-slate-800 block truncate">
                           {analysis.country || "境外港口"}
                         </span>
                       </div>
 
                       <div className="p-3.5 bg-slate-50/75 border-[0.5px] border-slate-200 rounded-sm space-y-1">
-                        <span className="text-[10px] font-mono text-slate-400 block uppercase font-bold">⚓ 期望贸易条款 (Trade Terms)</span>
+                        <span className="text-[10px] font-mono text-slate-400 block uppercase font-bold">期望贸易条款 (Trade Terms)</span>
                         <span className="text-xs font-bold text-gold-700 block font-mono uppercase">
                           {analysis.tradeTerms || "FOB"} 交付方式
                         </span>
                       </div>
 
                       <div className="p-3.5 bg-slate-50/75 border-[0.5px] border-slate-200 rounded-sm space-y-1 col-span-2">
-                        <span className="text-[10px] font-mono text-slate-400 block uppercase font-bold">📅 交货期要求 (Delivery Time)</span>
+                        <span className="text-[10px] font-mono text-slate-400 block uppercase font-bold">交货期要求 (Delivery Time)</span>
                         <span className="text-xs font-semibold text-slate-800 block">
                           {analysis.deliveryTime || "45天内交付"}
                         </span>
@@ -759,7 +735,6 @@ export default function InquiryAnalyzer() {
                     <div className="space-y-2 border-t border-slate-100 pt-5">
                       <div className="flex justify-between items-center text-xs">
                         <span className="font-mono text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-                          <Percent className="w-4 h-4 text-slate-500" />
                           该笔订单赢单率预测 (Win Probability)
                         </span>
                         <strong className="font-mono text-slate-900 text-sm">
@@ -794,7 +769,6 @@ export default function InquiryAnalyzer() {
                     {/* AI negotiation guidance */}
                     <div className="bg-slate-50 p-4 border-[0.5px] border-slate-200 rounded-sm space-y-1">
                       <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1">
-                        <Info className="w-4 h-4 text-gold-500" />
                         外贸智能报价跟进建议
                       </h4>
                       <p className="text-xs text-slate-500 leading-relaxed font-sans pt-1">
@@ -810,7 +784,6 @@ export default function InquiryAnalyzer() {
                         className="bg-slate-900 hover:bg-gold-600 hover:text-slate-950 text-white text-xs px-4 py-2 font-semibold rounded-sm transition-all flex items-center gap-1"
                       >
                         微调物流参数，自动报价
-                        <ArrowRight className="w-4 h-4" />
                       </button>
                     </div>
 
@@ -823,13 +796,10 @@ export default function InquiryAnalyzer() {
                     
                     {/* Auto-Matched Product from library */}
                     {matchedProduct && (
-                      <div className="bg-gold-50/20 border border-gold-500/15 p-4 rounded-sm flex items-start gap-4">
-                        <div className="p-2.5 bg-white border border-gold-500/10 rounded-sm shadow-xs shrink-0">
-                          <Database className="w-6 h-6 text-gold-500" />
-                        </div>
-                        <div className="flex-1 min-w-0 text-xs">
+                      <div className="bg-gold-50/20 border border-gold-500/15 p-4 rounded-sm">
+                        <div className="text-xs">
                           <span className="text-[10px] font-mono text-gold-600 uppercase font-bold tracking-wider block">
-                            📁 自动匹配产品资料库 (Product Catalog Matched)
+                            自动匹配产品资料库 (Product Catalog Matched)
                           </span>
                           <strong className="text-slate-900 block font-semibold text-xs mt-1 truncate">
                             {matchedProduct.productName}
@@ -848,7 +818,7 @@ export default function InquiryAnalyzer() {
                     <div className="bg-slate-50/50 border-[0.5px] border-slate-200 p-4 rounded-sm space-y-4">
                       <div className="flex justify-between items-center border-b border-slate-100 pb-2">
                         <span className="text-xs font-mono font-bold text-slate-500 uppercase tracking-wide">
-                          🛠️ 精准调配出海运输成本 (Logistic Parameters)
+                          精准调配出海运输成本 (Logistic Parameters)
                         </span>
                         <span className="text-[10px] text-slate-400">单件分摊单价估算</span>
                       </div>
@@ -937,7 +907,7 @@ export default function InquiryAnalyzer() {
                     {/* Output Price Matrix */}
                     <div className="space-y-3">
                       <span className="text-xs font-mono font-bold text-slate-500 uppercase tracking-wide block">
-                        💰 自动核算三大核心出海条款售价
+                        自动核算三大核心出海条款售价
                       </span>
 
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1015,7 +985,6 @@ export default function InquiryAnalyzer() {
                         className="bg-slate-950 hover:bg-gold-600 hover:text-slate-950 text-white text-xs px-5 py-2.5 font-bold rounded-sm transition-all flex items-center gap-1"
                       >
                         自动填入 PI 形式发票
-                        <ArrowRight className="w-4 h-4" />
                       </button>
                     </div>
 
@@ -1028,14 +997,13 @@ export default function InquiryAnalyzer() {
                     
                     <div className="flex justify-between items-center border-b border-slate-100 pb-3">
                       <span className="text-xs font-mono font-bold text-slate-500 uppercase tracking-wide">
-                        🧾 形式发票官方草案 (B2B Proforma Invoice Draft)
+                        形式发票官方草案 (B2B Proforma Invoice Draft)
                       </span>
                       <div className="flex gap-2">
                         <button
                           onClick={copyPiToClipboard}
                           className="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-sm flex items-center gap-1.5 font-semibold transition-all"
                         >
-                          {copiedPi ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                           {copiedPi ? "已复制" : "复制 PI 文本"}
                         </button>
                       </div>
@@ -1152,17 +1120,14 @@ export default function InquiryAnalyzer() {
                       >
                         {syncing ? (
                           <>
-                            <Loader2 className="w-4 h-4 animate-spin" />
                             <span>正在同步到 CRM 档案区...</span>
                           </>
                         ) : synced ? (
                           <>
-                            <Check className="w-4 h-4 text-emerald-600" />
                             <span>报价单已完美同步 CRM!</span>
                           </>
                         ) : (
                           <>
-                            <ClipboardCheck className="w-4 h-4 text-gold-500" />
                             <span>确认此报价并同步 CRM 客户档</span>
                           </>
                         )}
@@ -1173,7 +1138,6 @@ export default function InquiryAnalyzer() {
                         className="bg-slate-950 hover:bg-gold-600 hover:text-slate-950 text-white text-xs px-5 py-2.5 font-bold rounded-sm transition-all flex items-center gap-1"
                       >
                         下一步：智能回复邮件
-                        <ArrowRight className="w-4 h-4" />
                       </button>
                     </div>
 
@@ -1186,13 +1150,12 @@ export default function InquiryAnalyzer() {
                     
                     <div className="flex justify-between items-center border-b border-slate-100 pb-3">
                       <span className="text-xs font-mono font-bold text-slate-500 uppercase tracking-wide">
-                        ✉️ AI 精配英文报价邮件回复 (English Business Email Reply)
+                        AI 精配英文报价邮件回复 (English Business Email Reply)
                       </span>
                       <button
                         onClick={copyEmailToClipboard}
                         className="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-sm flex items-center gap-1.5 font-semibold transition-all"
                       >
-                        {copiedEmail ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                         {copiedEmail ? "复制成功" : "一键复制邮件"}
                       </button>
                     </div>
@@ -1249,7 +1212,7 @@ export default function InquiryAnalyzer() {
                     {/* Sync CRM shortcut */}
                     {!synced && (
                       <div className="bg-amber-50/40 p-4 border border-amber-200/50 rounded-sm text-xs text-amber-900 flex justify-between items-center">
-                        <span>💡 发送前，建议将报价与买家情报一键归档到 CRM 客户中心。</span>
+                        <span>发送前，建议将报价与买家情报一键归档到 CRM 客户中心。</span>
                         <button
                           onClick={handleSyncToCRM}
                           className="bg-amber-600 hover:bg-amber-700 text-white font-bold px-3 py-1.5 rounded-sm"

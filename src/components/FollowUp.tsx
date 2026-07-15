@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { FollowUpTask } from "../types";
 
-const IDLE_CUSTOMERS: FollowUpTask[] = [
+const DEMO_IDLE_CUSTOMERS: FollowUpTask[] = [
   { 
     id: "idle-1", 
     customerName: "Lucas Meyer", 
@@ -40,30 +40,101 @@ const IDLE_CUSTOMERS: FollowUpTask[] = [
   }
 ];
 
+const IDLE_CUSTOMERS: FollowUpTask[] = [];
+
 interface FollowUpProps {
   preselectedCustomerName?: string;
 }
 
 export default function FollowUp({ preselectedCustomerName }: FollowUpProps) {
+  const [isDemoActive, setIsDemoActive] = React.useState(() => localStorage.getItem("demo_data_active") === "true");
+  const [customers, setCustomers] = React.useState<any[]>(() => {
+    const local = localStorage.getItem("imported_radar_customers");
+    if (local) {
+      try {
+        return JSON.parse(local);
+      } catch (e) {}
+    }
+    return [];
+  });
+
+  const idleCustomersList = isDemoActive ? DEMO_IDLE_CUSTOMERS : [];
+  const customIdle: FollowUpTask[] = [];
+  customers.forEach((c: any, index: number) => {
+    if (c.status !== "WON" && !idleCustomersList.some(i => i.customerName === c.name)) {
+      customIdle.push({
+        id: `custom-idle-${c.id}`,
+        customerName: c.name,
+        companyName: `${c.company} (${c.countryCode})`,
+        lastActiveDays: index + 2,
+        lastMessage: `Sourcing custom landscape products from ${c.source}.`,
+        suggestedAction: `建议与其深度沟通产品规格、防腐工艺及大货MOQ政策，并提议邮寄真实样品。`
+      });
+    }
+  });
+
+  const allIdleCustomers = [...idleCustomersList, ...customIdle];
   
   const initialIndex = preselectedCustomerName 
-    ? IDLE_CUSTOMERS.findIndex(c => c.customerName.toLowerCase().includes(preselectedCustomerName.toLowerCase()))
+    ? allIdleCustomers.findIndex(c => c.customerName.toLowerCase().includes(preselectedCustomerName.toLowerCase()))
     : 0;
   
   const selectedIndex = initialIndex !== -1 ? initialIndex : 0;
   
-  const [activeCustomer, setActiveCustomer] = useState<FollowUpTask>(IDLE_CUSTOMERS[selectedIndex]);
-  const [generating, setGenerating] = useState(false);
+  const [activeCustomer, setActiveCustomer] = React.useState<FollowUpTask | null>(() => allIdleCustomers[selectedIndex] || null);
+  const [generating, setGenerating] = React.useState(false);
   
+  const [emailCopy, setEmailCopy] = React.useState("");
+  const [whatsAppCopy, setWhatsAppCopy] = React.useState("");
   
-  const [emailCopy, setEmailCopy] = useState("");
-  const [whatsAppCopy, setWhatsAppCopy] = useState("");
-  
-  
-  const [copiedEmail, setCopiedEmail] = useState(false);
-  const [copiedWhatsApp, setCopiedWhatsApp] = useState(false);
+  const [copiedEmail, setCopiedEmail] = React.useState(false);
+  const [copiedWhatsApp, setCopiedWhatsApp] = React.useState(false);
+
+  React.useEffect(() => {
+    const handleReload = () => {
+      const demo = localStorage.getItem("demo_data_active") === "true";
+      setIsDemoActive(demo);
+      const local = localStorage.getItem("imported_radar_customers");
+      let custs: any[] = [];
+      if (local) {
+        try {
+          custs = JSON.parse(local);
+        } catch (e) {}
+      }
+      setCustomers(custs);
+
+      const list = demo ? DEMO_IDLE_CUSTOMERS : [];
+      const custIdle: FollowUpTask[] = [];
+      custs.forEach((c: any, index: number) => {
+        if (c.status !== "WON" && !list.some(i => i.customerName === c.name)) {
+          custIdle.push({
+            id: `custom-idle-${c.id}`,
+            customerName: c.name,
+            companyName: `${c.company} (${c.countryCode})`,
+            lastActiveDays: index + 2,
+            lastMessage: `Sourcing custom landscape products from ${c.source}.`,
+            suggestedAction: `建议与其深度沟通产品规格、防腐工艺及大货MOQ政策，并提议邮寄真实样品。`
+          });
+        }
+      });
+      const merged = [...list, ...custIdle];
+      
+      setActiveCustomer(prev => {
+        if (prev && merged.some(m => m.id === prev.id)) return merged.find(m => m.id === prev.id)!;
+        return merged[0] || null;
+      });
+    };
+
+    window.addEventListener("app_data_changed", handleReload);
+    window.addEventListener("storage", handleReload);
+    return () => {
+      window.removeEventListener("app_data_changed", handleReload);
+      window.removeEventListener("storage", handleReload);
+    };
+  }, []);
 
   const handleGenerateCopy = async () => {
+    if (!activeCustomer) return;
     setGenerating(true);
     setEmailCopy("");
     setWhatsAppCopy("");
@@ -104,6 +175,22 @@ export default function FollowUp({ preselectedCustomerName }: FollowUpProps) {
     }
   };
 
+  if (allIdleCustomers.length === 0 || !activeCustomer) {
+    return (
+      <div className="space-y-8 animate-fade-in" id="follow-up-view">
+        <div className="border-b-[0.5px] border-slate-200 pb-5">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-slate-900 flex items-center gap-2">
+            <Clock className="w-5 h-5 text-gold-500" />
+            AI CRM 智能跟进助手
+          </h1>
+        </div>
+        <div className="bg-white border border-[#E5E7EB] p-12 text-center rounded-sm">
+          <p className="text-slate-400 italic text-sm">暂无处于闲置未跟进状态的海外采购商。</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-8 animate-fade-in" id="follow-up-view">
       
@@ -120,11 +207,11 @@ export default function FollowUp({ preselectedCustomerName }: FollowUpProps) {
         
         <div className="lg:col-span-5 space-y-4">
           <span className="text-xs font-mono font-medium text-slate-400 uppercase tracking-wider block">
-            未活跃海外客户名录 ({IDLE_CUSTOMERS.length})
+            未活跃海外客户名录 ({allIdleCustomers.length})
           </span>
 
           <div className="space-y-3.5">
-            {IDLE_CUSTOMERS.map((cust) => (
+            {allIdleCustomers.map((cust) => (
               <div
                 key={cust.id}
                 onClick={() => {

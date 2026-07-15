@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { Customer, CustomerDetail } from "../types";
 
-const CUSTOMERS: Customer[] = [
+const DEMO_CUSTOMERS: Customer[] = [
   { id: "cust-1", name: "Siobhan O'Connor", company: "Éire Beauty Group", country: "爱尔兰 (Ireland)", countryCode: "IE", email: "siobhan@eirebeauty.ie", whatsapp: "+353 87 123 4567", source: "阿里询盘 (Alibaba)", status: "NEGOTIATING", createdAt: "2026-07-01" },
   { id: "cust-2", name: "Lucas Meyer", company: "Vitra Sourcing", country: "德国 (Germany)", countryCode: "DE", email: "l.meyer@vitrasourcing.de", whatsapp: "+49 172 9876543", source: "广交会展会", status: "QUOTED", createdAt: "2026-06-28" },
   { id: "cust-3", name: "Austin Wood", company: "SustainPack US", country: "美国 (United States)", countryCode: "US", email: "a.wood@sustainpack.com", whatsapp: "+1 (555) 342-9988", source: "自主开发", status: "WON", createdAt: "2026-05-15" },
@@ -28,12 +28,12 @@ const CUSTOMERS: Customer[] = [
   { id: "cust-5", name: "Haruto Sato", company: "Koyoto Sourcing", country: "日本 (Japan)", countryCode: "JP", email: "sato@kyotosource.co.jp", whatsapp: "+81 90 5555 4433", source: "谷歌官网 SEO", status: "NEW", createdAt: "2026-07-08" },
 ];
 
-const CUSTOMER_DETAILS: Record<string, CustomerDetail> = {
+const DEMO_CUSTOMER_DETAILS: Record<string, CustomerDetail> = {
   "cust-1": {
-    customer: CUSTOMERS[0],
+    customer: DEMO_CUSTOMERS[0],
     chatHistory: [
-      { id: "ch-1", sender: "client", text: "We need custom recycled drawers for gold leaf foil stamping. What is the MOQ?", time: "2026-07-01 14:32" },
-      { id: "ch-2", sender: "agent", text: "Hello Siobhan, standard custom hot-foil drawer boxes start at 1,000 units. We offer FSC-certified eco paper boards.", time: "2026-07-01 15:10" },
+      { id: "ch-1", sender: "client", text: "We need custom Corten steel tapered planters with antique pre-rusting finish. What is the MOQ?", time: "2026-07-01 14:32" },
+      { id: "ch-2", sender: "agent", text: "Hello Siobhan, standard custom Corten steel planters start at 200 units. We use genuine ASTM A588 weathering steel.", time: "2026-07-01 15:10" },
       { id: "ch-3", sender: "client", text: "Excellent. Can you send a quick sample to Dublin? We will cover freight.", time: "2026-07-02 09:40" },
       { id: "ch-4", sender: "ai", text: "AI 助理代拟: We have arranged an express courier dispatch for the sample. Freight estimated at $35 DDP. Code: IE-981A.", time: "2026-07-02 10:05" }
     ],
@@ -42,28 +42,28 @@ const CUSTOMER_DETAILS: Record<string, CustomerDetail> = {
     ],
     orders: [],
     followups: [
-      { id: "f-1", date: "2026-07-05", trigger: "自动查询样品投递妥投状态", channel: "Email", text: "确认定制烫金化妆盒样品是否已安全投递至爱尔兰 Éire Beauty 总部。", status: "SENT" }
+      { id: "f-1", date: "2026-07-05", trigger: "自动查询样品投递妥投状态", channel: "Email", text: "确认定制耐候钢景观花盆样品是否已安全投递至爱尔兰 Éire Beauty 总部。", status: "SENT" }
     ]
   },
   "cust-2": {
-    customer: CUSTOMERS[1],
+    customer: DEMO_CUSTOMERS[1],
     chatHistory: [
-      { id: "ch-5", sender: "client", text: "Please send quotation for ECO-WOOD-W05. Sourcing quantity 5,000 units.", time: "2026-06-28 11:22" },
-      { id: "ch-6", sender: "agent", text: "Working on Inland port rates now. Will deliver FOB Shanghai quote shortly.", time: "2026-06-28 12:40" }
+      { id: "ch-5", sender: "client", text: "Please send quotation for SCRN-180-C-15. Sourcing quantity 5,000 units.", time: "2026-06-28 11:22" },
+      { id: "ch-6", sender: "agent", text: "Working on Inland port rates now. Will deliver FOB Ningbo quote shortly.", time: "2026-06-28 12:40" }
     ],
     quotations: [
       { id: "q-2", code: "QT-VIT-802", date: "2026-06-28", amount: 84500, status: "已发报价" }
     ],
     orders: [],
     followups: [
-      { id: "f-2", date: "2026-07-01", trigger: "报价单超时自动跟进 (3天)", channel: "WhatsApp", text: "Lucas 先生您好，关于为您精算的手表盒 FOB 离岸价是否符合预期？如有需要，我们可为您提供到不莱梅港的 CIF 海运费预算。", status: "SENT" }
+      { id: "f-2", date: "2026-07-01", trigger: "报价单超时自动跟进 (3天)", channel: "WhatsApp", text: "Lucas 先生您好，关于为您精算的耐候钢雕花屏风 FOB 离岸价是否符合预期？如有需要，我们可为您提供到不莱梅港的 CIF 海运费预算。", status: "SENT" }
     ]
   },
   "cust-3": {
-    customer: CUSTOMERS[2],
+    customer: DEMO_CUSTOMERS[2],
     chatHistory: [
       { id: "ch-7", sender: "client", text: "The contract is signed. Sourcing wire sent.", time: "2026-05-15 16:30" },
-      { id: "ch-8", sender: "agent", text: "Payment received. Factory commencing FSC material print run.", time: "2026-05-16 09:12" }
+      { id: "ch-8", sender: "agent", text: "Payment received. Factory commencing Corten steel raw material blanking.", time: "2026-05-16 09:12" }
     ],
     quotations: [
       { id: "q-3", code: "QT-SUST-505", date: "2026-05-12", amount: 125000, status: "已签合同" }
@@ -74,9 +74,9 @@ const CUSTOMER_DETAILS: Record<string, CustomerDetail> = {
     followups: []
   },
   "cust-4": {
-    customer: CUSTOMERS[3],
+    customer: DEMO_CUSTOMERS[3],
     chatHistory: [
-      { id: "ch-9", sender: "client", text: "Perfume box samples reached. Scent slots fit perfectly. We need to finalize contract.", time: "2026-07-03 10:15" }
+      { id: "ch-9", sender: "client", text: "Corten planter samples reached. Scent slots fit perfectly. We need to finalize contract.", time: "2026-07-03 10:15" }
     ],
     quotations: [
       { id: "q-4", code: "QT-AURA-122", date: "2026-07-04", amount: 22400, status: "草案中" }
@@ -85,15 +85,18 @@ const CUSTOMER_DETAILS: Record<string, CustomerDetail> = {
     followups: []
   },
   "cust-5": {
-    customer: CUSTOMERS[4],
+    customer: DEMO_CUSTOMERS[4],
     chatHistory: [
-      { id: "ch-10", sender: "client", text: "Inquiry: Recycled velvet cases MOQ and catalogs.", time: "2026-07-08 09:00" }
+      { id: "ch-10", sender: "client", text: "Inquiry: Spiked Lawn Edging Borders MOQ and catalogs.", time: "2026-07-08 09:00" }
     ],
     quotations: [],
     orders: [],
     followups: []
   }
 };
+
+const CUSTOMERS: Customer[] = [];
+const CUSTOMER_DETAILS: Record<string, CustomerDetail> = {};
 
 export interface Supplier1688 {
   id: string;
@@ -119,7 +122,7 @@ export async function fetch1688Suppliers(keyword: string): Promise<Supplier1688[
   } catch (error) {
     console.error("Failed to fetch 1688 suppliers from proxy:", error);
   }
-  const cleanKeyword = keyword ? keyword.trim() : "包装盒";
+  const cleanKeyword = keyword ? keyword.trim() : "景观花箱/五金护栏";
   return [
     {
       id: "local-fallback-1",
@@ -151,6 +154,10 @@ export default function CRMView({
   initialSubTab?: "crm" | "sourcing";
 }) {
   const [activeSubTab, setActiveSubTab] = useState<"crm" | "sourcing">(initialSubTab);
+  
+  useEffect(() => {
+    setActiveSubTab(initialSubTab);
+  }, [initialSubTab]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [newMemoText, setNewMemoText] = useState("");
   const [newMemoMilestone, setNewMemoMilestone] = useState("");
@@ -167,39 +174,101 @@ export default function CRMView({
   });
   
   const [customers, setCustomers] = useState<Customer[]>(() => {
+    const isDemoActive = localStorage.getItem("demo_data_active") === "true";
+    const baseCustomers = isDemoActive ? DEMO_CUSTOMERS : [];
     const local = localStorage.getItem("imported_radar_customers");
     if (local) {
       try {
         const parsed = JSON.parse(local) as Customer[];
-        const uniqueParsed = parsed.filter(pc => !CUSTOMERS.some(c => c.id === pc.id));
-        return [...CUSTOMERS, ...uniqueParsed];
+        const uniqueParsed = parsed.filter(pc => !baseCustomers.some(c => c.id === pc.id));
+        return [...baseCustomers, ...uniqueParsed];
       } catch (e) {
-        return CUSTOMERS;
+        return baseCustomers;
       }
     }
-    return CUSTOMERS;
+    return baseCustomers;
   });
 
   const [customerDetails, setCustomerDetails] = useState<Record<string, CustomerDetail>>(() => {
+    const isDemoActive = localStorage.getItem("demo_data_active") === "true";
+    const baseDetails = isDemoActive ? DEMO_CUSTOMER_DETAILS : {};
     const local = localStorage.getItem("imported_radar_customer_details");
     if (local) {
       try {
         const parsed = JSON.parse(local) as Record<string, CustomerDetail>;
-        return { ...CUSTOMER_DETAILS, ...parsed };
+        return { ...baseDetails, ...parsed };
       } catch (e) {
-        return CUSTOMER_DETAILS;
+        return baseDetails;
       }
     }
-    return CUSTOMER_DETAILS;
+    return baseDetails;
   });
 
-  const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>("cust-1");
+  const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(() => {
+    const isDemoActive = localStorage.getItem("demo_data_active") === "true";
+    const baseCustomers = isDemoActive ? DEMO_CUSTOMERS : [];
+    const local = localStorage.getItem("imported_radar_customers");
+    let allCusts = [...baseCustomers];
+    if (local) {
+      try {
+        const parsed = JSON.parse(local) as Customer[];
+        const uniqueParsed = parsed.filter(pc => !baseCustomers.some(c => c.id === pc.id));
+        allCusts = [...baseCustomers, ...uniqueParsed];
+      } catch (e) {}
+    }
+    return allCusts[0]?.id || null;
+  });
+
   const [detailTab, setDetailTab] = useState<"chat" | "quote" | "order" | "follow">("chat");
   const [searchQuery, setSearchQuery] = useState("");
   const [resolvedTasks, setResolvedTasks] = useState<string[]>([]);
 
   const [supplyChainItems, setSupplyChainItems] = useState<Supplier1688[]>([]);
   const [isSourcingLoading, setIsSourcingLoading] = useState(false);
+
+  useEffect(() => {
+    const handleReload = () => {
+      const isDemoActive = localStorage.getItem("demo_data_active") === "true";
+      const baseCustomers = isDemoActive ? DEMO_CUSTOMERS : [];
+      const localCust = localStorage.getItem("imported_radar_customers");
+      let loadedCust = baseCustomers;
+      if (localCust) {
+        try {
+          const parsed = JSON.parse(localCust) as Customer[];
+          const uniqueParsed = parsed.filter(pc => !baseCustomers.some(c => c.id === pc.id));
+          loadedCust = [...baseCustomers, ...uniqueParsed];
+        } catch (e) {}
+      }
+      setCustomers(loadedCust);
+
+      const baseDetails = isDemoActive ? DEMO_CUSTOMER_DETAILS : {};
+      const localDetails = localStorage.getItem("imported_radar_customer_details");
+      let loadedDetails = baseDetails;
+      if (localDetails) {
+        try {
+          const parsed = JSON.parse(localDetails) as Record<string, CustomerDetail>;
+          loadedDetails = { ...baseDetails, ...parsed };
+        } catch (e) {}
+      }
+      setCustomerDetails(loadedDetails);
+
+      if (loadedCust.length > 0) {
+        setSelectedCustomerId(prev => {
+          if (prev && loadedCust.some(c => c.id === prev)) return prev;
+          return loadedCust[0].id;
+        });
+      } else {
+        setSelectedCustomerId(null);
+      }
+    };
+
+    window.addEventListener("app_data_changed", handleReload);
+    window.addEventListener("storage", handleReload);
+    return () => {
+      window.removeEventListener("app_data_changed", handleReload);
+      window.removeEventListener("storage", handleReload);
+    };
+  }, []);
 
   useEffect(() => {
     setActiveSubTab(initialSubTab);
@@ -275,7 +344,7 @@ export default function CRMView({
         id: "default-overdue-1",
         customerName: "Siobhan O'Connor",
         company: "Éire Beauty Group",
-        content: "买家预计于 10 号前打款样板费 $350，至今仍未到账，需催款跟进。",
+        content: "买家预计于 10 号前打款花盆样板费 $350，至今仍未到账，需催款跟进。",
         daysOverdue: 1,
         milestoneDate: "2026-07-10"
       });
@@ -286,7 +355,7 @@ export default function CRMView({
         id: "default-overdue-2",
         customerName: "Marcus Vance",
         company: "Vance Logistics Ltd",
-        content: "原定于 8 号前发送最新的 FSC 纸箱代工一揽子打板报价，仍未发出。",
+        content: "原定于 8 号前发送最新的耐候钢护栏定制一揽子打板报价，仍未发出。",
         daysOverdue: 3,
         milestoneDate: "2026-07-08"
       });

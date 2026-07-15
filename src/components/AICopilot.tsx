@@ -44,9 +44,9 @@ const PRESET_FILES: IndexedFile[] = [
 ];
 
 const SUGGESTIONS = [
-  { label: "拟写：解答客户 OEM 定制提问", prompt: "海外采购商提问：'你们的产品支持 OEM 贴牌定制吗？' 请帮我写一封措辞专业、态度恳切的英文开发邮件回复，着重突出我们符合 FSC 认证的高端环保包材与丰富的定制案例经验。" },
-  { label: "摘要：提炼胡桃木盒 SGS 核心参数", prompt: "请帮我摘要 WALNUT_CASE_SGS_REPORT.xlsx 报表，提取有关 FSC 原木材含水率、金属五金件材质以及加州 65 号提案（Prop 65）合规指标等核心参数。" },
-  { label: "拟写：向客户解释 30/70 付款条款", prompt: "请针对我们外贸出口常用的标准 30% 电汇订金 + 70% 尾款出货付款条款，撰写一段委婉但态度坚定的英文解释，阐述该条款为何能确保其 FSC 珍贵原木供应链及时锁定工厂排单。" }
+  { label: "拟写：解答客户 OEM 定制提问", prompt: "海外采购商提问：'你们的产品支持 OEM 贴牌定制吗？' 请帮我写一封措辞专业、态度恳切的英文开发邮件回复，着重突出我们符合欧美高标准检测的耐候钢催锈与防腐加工技术，以及丰富的定制案例经验。" },
+  { label: "摘要：提炼耐候钢花箱 SGS 核心参数", prompt: "请帮我摘要 CORTEN_STEEL_PLANTER_SGS_REPORT.xlsx 报表，提取有关耐候钢 ASTM A588 防腐性能指标、钢板厚度偏差控制以及防锈耐久性合规指标等核心参数。" },
+  { label: "拟写：向客户解释 30/70 付款条款", prompt: "请针对我们外贸出口常用的标准 30% 电汇订金 + 70% 尾款出货付款条款，撰写一段委婉但态度坚定的英文解释，阐述该条款为何能确保其耐候钢及户外五金供应链及时锁定工厂排单并启动定制切割。" }
 ];
 
 export default function AICopilot() {
@@ -353,7 +353,7 @@ export default function AICopilot() {
             <div className="relative flex items-center">
               <input 
                 type="text"
-                placeholder="输入跟进指令，如“帮我写一封催款信用证邮件”、“分析此胡桃木盒起订量”..."
+                placeholder="输入跟进指令，如“帮我写一封催款信用证邮件”、“分析此耐候钢花箱起订量”..."
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
                 onKeyDown={(e) => {

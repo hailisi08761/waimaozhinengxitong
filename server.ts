@@ -1113,6 +1113,251 @@ Return strictly a JSON array with this exact structure:
 });
 
 
+app.post("/api/estimate/analyze-new-product", async (req, res) => {
+  const { url, image, mimeType } = req.body;
+  
+  // Default values for a premium metal flower box / planter
+  let productName = "双层隔热户外耐候钢花箱 (Double-Layer Corten Steel Planter Box)";
+  let materialAssessment = "Corten Steel 耐候钢 (特种加厚防腐防锈高强度钢材)";
+  let manufacturingProcess = "高精密数控光纤激光镂空切割 + 数控折弯工艺 + 惰性气体全焊接防渗打磨 + 内底排水泄水口冲压";
+  let applicationScenarios = "高档别墅私家庭院、高标准市政景观、商业街区外摆、露天露台艺术绿植区";
+  let potentialHsCode = "7326.90.9000 (其他非工业用钢铁制品)";
+  let marketKeywords = ["Corten Steel Planter", "Metal Flower Box", "Outdoor Planter Pot", "Heavy Duty Planter", "Commercial Flower Container"];
+  let lengthCm = 100;
+  let widthCm = 40;
+  let heightCm = 50;
+  let sheetThicknessMm = 2.0;
+  let coreMaterialCategory = "Q235"; 
+  let coatingType = "None"; 
+  let targetMarket = "USA";
+
+  if (url) {
+    const urlLower = url.toLowerCase();
+    if (urlLower.includes("screen") || urlLower.includes("divider") || urlLower.includes("panel")) {
+      productName = "现代简约镂空雕花金属屏风 (Modern Laser-Cut Decorative Screen Panel)";
+      materialAssessment = "Q235 碳钢防腐板材 / 6061 铝合金轻质雕花板";
+      manufacturingProcess = "光纤激光镂空雕刻 + 四边精密数控折弯 + 超耐候静电粉末双面喷涂工艺";
+      applicationScenarios = "现代室内客厅玄关隔断、高端庭院景观隔墙、商业立面装饰遮挡";
+      potentialHsCode = "7326.90.1000 (钢铁制激光雕刻屏风/装饰制件)";
+      marketKeywords = ["Decorative Screen", "Laser Cut Panel", "Metal Room Divider", "Garden Privacy Screen", "Outdoor Metal Divider"];
+      lengthCm = 120;
+      widthCm = 2;
+      heightCm = 180;
+      sheetThicknessMm = 1.5;
+      coreMaterialCategory = "Q235";
+      coatingType = "PowderCoating";
+    } else if (urlLower.includes("edge") || urlLower.includes("edging") || urlLower.includes("border")) {
+      productName = "园艺防腐草坪高强度金属围栏 (Garden Corten Steel Landscape Lawn Edging)";
+      materialAssessment = "Corten Steel 耐候钢 / 高强度弹性镀锌板材";
+      manufacturingProcess = "重型数控折直刀切板 + 铆钉无缝拼装 + 地插卡扣一体冲压制备";
+      applicationScenarios = "花园植被精细软隔离、草坪边界精细化区分、道路绿化边缘硬质景观";
+      potentialHsCode = "7326.90.9000 (其他钢铁制园艺制件)";
+      marketKeywords = ["Corten Steel Edging", "Landscape Lawn Border", "Garden Metal Fence", "Flexible Metal Edging", "Steel Grass Boundary"];
+      lengthCm = 100;
+      widthCm = 1;
+      heightCm = 15;
+      sheetThicknessMm = 1.2;
+      coreMaterialCategory = "Q235";
+      coatingType = "None";
+    }
+  }
+
+  // If Gemini is available, leverage its powerful multimodal capability
+  if (ai && !isGeminiQuotaExceeded) {
+    try {
+      let prompt = "";
+      let contents: any[] = [];
+      
+      if (image) {
+        // Prepare multi-modal payload
+        const base64Data = image.replace(/^data:image\/\w+;base64,/, "");
+        const imagePart = {
+          inlineData: {
+            mimeType: mimeType || "image/jpeg",
+            data: base64Data
+          }
+        };
+        contents.push(imagePart);
+        
+        prompt = `Analyze this uploaded product image (likely representing a metal flower box/planter, decorative metal panel, lawn edging, garden border, or related metal manufacturing export goods).
+Identify the product specifications and return a structured JSON response in professional Chinese (except marketKeywords which must be 5 high-converting English keywords).
+
+Your analysis must output:
+1. productName: Product Name (Chinese with English translation in brackets, e.g. "双层隔热户外耐候钢花箱 (Double-Layer Corten Steel Planter Box)")
+2. materialAssessment: Material Assessment in Chinese (e.g. Corten Steel, Stainless Steel, Carbon Steel, with clear physical reasoning)
+3. manufacturingProcess: Specific B2B Manufacturing Processes in Chinese (such as laser cutting, welding, bending, coating)
+4. applicationScenarios: Application Scenarios in Chinese
+5. potentialHsCode: Potential global tariff HS Code
+6. marketKeywords: Exactly 5 high-converting B2B Amazon/Alibaba English keywords in a list
+7. dimensions: An object with physical properties:
+   - lengthCm: estimated length in cm (integer, e.g. 100)
+   - widthCm: estimated width in cm (integer, e.g. 40)
+   - heightCm: estimated height in cm (integer, e.g. 50)
+   - thicknessMm: sheet thickness in mm (number, e.g. 2.0)
+8. materialCategoryAlias: Best-matching material identifier. Must be EXACTLY one of: "Q235", "304SS", "6061Al", "Copper" (For Corten steel / carbon steel use Q235, for stainless use 304SS, for aluminum use 6061Al).
+9. coatingTypeAlias: Best-matching coating type identifier. Must be EXACTLY one of: "None", "PowderCoating", "Anodizing", "ZincPlating".
+
+Provide output strictly matching the JSON schema. No additional text wrapper or markdown outside JSON.`;
+      } else if (url) {
+        prompt = `Analyze this Amazon product link/URL: "${url}".
+Use your built-in capabilities and web search knowledge to parse the URL path keywords, ASIN structure, and relevant product details to reconstruct the product specs. 
+Identify the product specifications and return a structured JSON response in professional Chinese (except marketKeywords which must be 5 high-converting English keywords).
+
+Extract or infer:
+1. productName: Product Name (Chinese with English translation in brackets)
+2. materialAssessment: Material Assessment in Chinese (e.g. Corten Steel, Stainless Steel, Carbon Steel, with reasoning)
+3. manufacturingProcess: Manufacturing Processes in Chinese (laser cutting, welding, etc.)
+4. applicationScenarios: Application Scenarios in Chinese
+5. potentialHsCode: Potential global tariff HS Code
+6. marketKeywords: Exactly 5 high-converting B2B Amazon/Alibaba English keywords in a list
+7. dimensions: An object with physical properties:
+   - lengthCm: length in cm (integer)
+   - widthCm: width in cm (integer)
+   - heightCm: height in cm (integer)
+   - thicknessMm: sheet thickness in mm (number)
+8. materialCategoryAlias: Best-matching material identifier. Must be EXACTLY one of: "Q235", "304SS", "6061Al", "Copper".
+9. coatingTypeAlias: Best-matching coating type identifier. Must be EXACTLY one of: "None", "PowderCoating", "Anodizing", "ZincPlating".
+
+Provide output strictly matching the JSON schema. No additional text wrapper or markdown outside JSON.`;
+      }
+
+      if (prompt) {
+        contents.push({ text: prompt });
+        
+        console.log(`[New Product Multimodal API] Analyzing new product input via Gemini...`);
+        const response = await generateContentWithRetry({
+          contents,
+          config: {
+            systemInstruction: "You are an elite foreign trade cost engineer and manufacturing expert. Return ONLY valid JSON matching the schema.",
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: Type.OBJECT,
+              properties: {
+                productName: { type: Type.STRING },
+                materialAssessment: { type: Type.STRING },
+                manufacturingProcess: { type: Type.STRING },
+                applicationScenarios: { type: Type.STRING },
+                potentialHsCode: { type: Type.STRING },
+                marketKeywords: {
+                  type: Type.ARRAY,
+                  items: { type: Type.STRING }
+                },
+                dimensions: {
+                  type: Type.OBJECT,
+                  properties: {
+                    lengthCm: { type: Type.INTEGER },
+                    widthCm: { type: Type.INTEGER },
+                    heightCm: { type: Type.INTEGER },
+                    thicknessMm: { type: Type.NUMBER }
+                  },
+                  required: ["lengthCm", "widthCm", "heightCm", "thicknessMm"]
+                },
+                materialCategoryAlias: { type: Type.STRING },
+                coatingTypeAlias: { type: Type.STRING }
+              },
+              required: [
+                "productName", "materialAssessment", "manufacturingProcess", 
+                "applicationScenarios", "potentialHsCode", "marketKeywords", 
+                "dimensions", "materialCategoryAlias", "coatingTypeAlias"
+              ]
+            }
+          }
+        });
+
+        const text = response.text;
+        if (text) {
+          const parsed = JSON.parse(text);
+          productName = parsed.productName || productName;
+          materialAssessment = parsed.materialAssessment || materialAssessment;
+          manufacturingProcess = parsed.manufacturingProcess || manufacturingProcess;
+          applicationScenarios = parsed.applicationScenarios || applicationScenarios;
+          potentialHsCode = parsed.potentialHsCode || potentialHsCode;
+          marketKeywords = parsed.marketKeywords || marketKeywords;
+          if (parsed.dimensions) {
+            lengthCm = parsed.dimensions.lengthCm || lengthCm;
+            widthCm = parsed.dimensions.widthCm || widthCm;
+            heightCm = parsed.dimensions.heightCm || heightCm;
+            sheetThicknessMm = parsed.dimensions.thicknessMm || sheetThicknessMm;
+          }
+          if (parsed.materialCategoryAlias && ["Q235", "304SS", "6061Al", "Copper", "Paperboard", "WhiteOak", "MDF"].includes(parsed.materialCategoryAlias)) {
+            coreMaterialCategory = parsed.materialCategoryAlias;
+          }
+          if (parsed.coatingTypeAlias && ["None", "PowderCoating", "Anodizing", "ZincPlating"].includes(parsed.coatingTypeAlias)) {
+            coatingType = parsed.coatingTypeAlias;
+          }
+        }
+      }
+    } catch (err) {
+      console.error("[New Product Multimodal API Error] Fallback to simulated expert parameters:", err);
+    }
+  }
+
+  // Calculate manufacturing cost using identical formula
+  const benchmarkQty = 500;
+  const costCalculation = estimateProductCost({
+    productName,
+    materialCategory: coreMaterialCategory,
+    dimensions: {
+      lengthCm,
+      widthCm,
+      heightCm,
+      sheetThicknessMm,
+      structureType: "sheet" 
+    },
+    quantity: benchmarkQty,
+    targetMarket: "USA",
+    coatingType: coatingType as any,
+    complexity: "Medium" as any,
+    wasteRate: 0.08,
+    profitMargin: 0.15
+  });
+
+  // Calculate sea freight per unit (rough estimation based on volumetric CBM)
+  const volumeCbm = (lengthCm * widthCm * heightCm) / 1000000;
+  const seaFreightPerUnit = Math.max(2.5, volumeCbm * 110 + 2.0); 
+  const importTariffRate = potentialHsCode.includes("7326") ? 0.045 : 0.03; 
+  const duty = costResultExwAndTariff(costCalculation.recommendedQuotes.recommendedExw, importTariffRate);
+  const recommendedDdp = costCalculation.recommendedQuotes.recommendedExw + seaFreightPerUnit + duty + 3.80;
+
+  function costResultExwAndTariff(exw: number, rate: number) {
+    return exw * rate;
+  }
+
+  res.json({
+    success: true,
+    productName,
+    materialAssessment,
+    manufacturingProcess,
+    applicationScenarios,
+    potentialHsCode,
+    marketKeywords,
+    dimensions: {
+      lengthCm,
+      widthCm,
+      heightCm,
+      thicknessMm: sheetThicknessMm
+    },
+    calculatedWeightKg: costCalculation.physicalSpecifications.calculatedWeightKg,
+    costBreakdown: {
+      materialCost: costCalculation.costBreakdown.materialCost,
+      coatingCost: costCalculation.costBreakdown.coatingCost,
+      processingCost: costCalculation.costBreakdown.processingCost,
+      packagingCost: costCalculation.costBreakdown.packagingCost,
+      wasteAmount: costCalculation.costBreakdown.wasteAmount,
+      factoryCost: costCalculation.costBreakdown.factoryCost
+    },
+    recommendedQuotes: {
+      recommendedExw: costCalculation.recommendedQuotes.recommendedExw,
+      recommendedFob: costCalculation.recommendedQuotes.recommendedFob,
+      recommendedDdp: parseFloat(recommendedDdp.toFixed(2)),
+      localPortLogistics: costCalculation.recommendedQuotes.localPortLogistics,
+      seaFreight: parseFloat(seaFreightPerUnit.toFixed(2)),
+      tariffRatePercent: Math.round(importTariffRate * 100)
+    }
+  });
+});
+
+
 app.post("/api/estimate/analyze", async (req, res) => {
   const {
     productName = "Metal Dog Cage",

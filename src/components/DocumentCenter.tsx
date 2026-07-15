@@ -31,7 +31,7 @@ const EXPORTER_INFO = {
   accountNo: "450-89102-001-HKD"
 };
 
-const DEFAULT_CUSTOMERS: Customer[] = [
+const DEMO_CUSTOMERS: Customer[] = [
   { id: "cust-1", name: "Siobhan O'Connor", company: "Éire Beauty Group", country: "爱尔兰 (Ireland)", countryCode: "IE", email: "siobhan@eirebeauty.ie", whatsapp: "+353 87 123 4567", source: "阿里询盘 (Alibaba)", status: "NEGOTIATING", createdAt: "2026-07-01" },
   { id: "cust-2", name: "Lucas Meyer", company: "Vitra Sourcing", country: "德国 (Germany)", countryCode: "DE", email: "l.meyer@vitrasourcing.de", whatsapp: "+49 172 9876543", source: "广交会展会", status: "QUOTED", createdAt: "2026-06-28" },
   { id: "cust-3", name: "Austin Wood", company: "SustainPack US", country: "美国 (United States)", countryCode: "US", email: "a.wood@sustainpack.com", whatsapp: "+1 (555) 342-9988", source: "自主开发", status: "WON", createdAt: "2026-05-15" },
@@ -39,7 +39,7 @@ const DEFAULT_CUSTOMERS: Customer[] = [
   { id: "cust-5", name: "Haruto Sato", company: "Koyoto Sourcing", country: "日本 (Japan)", countryCode: "JP", email: "sato@kyotosource.co.jp", whatsapp: "+81 90 5555 4433", source: "谷歌官网 SEO", status: "NEW", createdAt: "2026-07-08" },
 ];
 
-const INITIAL_MOCK_DOCUMENTS: ExportDocument[] = [
+const DEMO_DOCUMENTS: ExportDocument[] = [
   {
     id: "doc-1",
     type: "PI",
@@ -50,8 +50,8 @@ const INITIAL_MOCK_DOCUMENTS: ExportDocument[] = [
     totalAmount: 14550.00,
     status: "已发送 Sent",
     items: [
-      { description: "[ECO-WOOD-W05] FSC 高端原生态白橡木手表收纳精装盒 - 规格: 橡木 A-Grade Solid Oak, Cert: FSC/SGS", quantity: 1000, unitPrice: 12.50, amount: 12500.00 },
-      { description: "[REC-VELV-J02] GRS 认证再生环保天鹅绒珠宝收纳束口袋 - 规格: GRS Recycled PET Velvet", quantity: 10000, unitPrice: 0.205, amount: 2050.00 }
+      { description: "[CORT-PLNT-71] Corten Steel Tapered Square Planter (71x30x71cm, 1.0mm) - 规格: Weathering Steel Anti-Rust Finish", quantity: 300, unitPrice: 38.00, amount: 11400.00 },
+      { description: "[CORT-PLNT-40] Corten Steel Cube Garden Planter (40x40x43cm, 1.2mm) - 规格: Heavy Duty Landscape Planter Box", quantity: 112, unitPrice: 28.00, amount: 3136.00 }
     ],
     paymentTerm: "30% Telegraphic Transfer (T/T) Deposit, 70% Balance before dispatch",
     shippingTerm: "DDP Dublin Port (Incoterms 2020)"
@@ -66,16 +66,21 @@ const INITIAL_MOCK_DOCUMENTS: ExportDocument[] = [
     totalAmount: 89500.00,
     status: "已付款 Paid",
     items: [
-      { description: "[ECO-WOOD-W05] FSC 高端原生态白橡木手表收纳精装盒 - 规格: Solid White Oak", quantity: 10000, unitPrice: 8.50, amount: 85000.00 },
-      { description: "[BIO-DRAWER-P12] 可降解高端哑光抽屉热金硬纸盒 - 规格: 350gsm Premium Kraft", quantity: 10000, unitPrice: 0.45, amount: 4500.00 }
+      { description: "[SCRN-180-C-15] Heavy Duty Outdoor Corten Steel Screen Panel (180x120x40cm, 1.5mm) - 规格: Art Decorative Hollow Screens", quantity: 1500, unitPrice: 48.50, amount: 72750.00 },
+      { description: "[SPLN-180-C-15] Integrated Corten Steel Screen Planter Box Combo (180x120x40cm, 1.5mm)", quantity: 200, unitPrice: 65.00, amount: 13000.00 }
     ],
     paymentTerm: "100% Telegraphic Transfer (T/T) Paid In Advance",
-    shippingTerm: "FOB Shanghai Port (Incoterms 2020)"
+    shippingTerm: "FOB Ningbo Port (Incoterms 2020)"
   }
 ];
 
+const DEFAULT_CUSTOMERS: Customer[] = [];
+const INITIAL_MOCK_DOCUMENTS: ExportDocument[] = [];
+
 export default function DocumentCenter() {
   const [customers, setCustomers] = useState<Customer[]>(() => {
+    const isDemoActive = localStorage.getItem("demo_data_active") === "true";
+    const baseCustomers = isDemoActive ? DEMO_CUSTOMERS : [];
     const local = localStorage.getItem("imported_radar_customers");
     let imported: Customer[] = [];
     if (local) {
@@ -83,8 +88,8 @@ export default function DocumentCenter() {
         imported = JSON.parse(local) as Customer[];
       } catch (e) {}
     }
-    const filteredImported = imported.filter(ic => !DEFAULT_CUSTOMERS.some(dc => dc.email === ic.email));
-    return [...DEFAULT_CUSTOMERS, ...filteredImported];
+    const filteredImported = imported.filter(ic => !baseCustomers.some(dc => dc.email === ic.email));
+    return [...baseCustomers, ...filteredImported];
   });
 
   const [specs, setSpecs] = useState<ProductSpec[]>(() => {
@@ -99,31 +104,107 @@ export default function DocumentCenter() {
   });
 
   const [docs, setDocs] = useState<ExportDocument[]>(() => {
-    const local = localStorage.getItem("imported_export_documents");
-    if (local) {
-      try {
-        return JSON.parse(local) as ExportDocument[];
-      } catch (e) {}
-    }
-    return INITIAL_MOCK_DOCUMENTS;
-  });
-
-  const [activeDoc, setActiveDoc] = useState<ExportDocument>(() => {
+    const isDemoActive = localStorage.getItem("demo_data_active") === "true";
+    const baseDocs = isDemoActive ? DEMO_DOCUMENTS : [];
     const local = localStorage.getItem("imported_export_documents");
     if (local) {
       try {
         const parsed = JSON.parse(local) as ExportDocument[];
-        if (parsed.length > 0) return parsed[0];
+        const filteredParsed = parsed.filter(p => !baseDocs.some(bd => bd.id === p.id));
+        return [...baseDocs, ...filteredParsed];
       } catch (e) {}
     }
-    return INITIAL_MOCK_DOCUMENTS[0];
+    return baseDocs;
   });
 
-  
+  const [activeDoc, setActiveDoc] = useState<ExportDocument>(() => {
+    const isDemoActive = localStorage.getItem("demo_data_active") === "true";
+    const baseDocs = isDemoActive ? DEMO_DOCUMENTS : [];
+    const local = localStorage.getItem("imported_export_documents");
+    let allDocs = [...baseDocs];
+    if (local) {
+      try {
+        const parsed = JSON.parse(local) as ExportDocument[];
+        const filteredParsed = parsed.filter(p => !baseDocs.some(bd => bd.id === p.id));
+        allDocs = [...baseDocs, ...filteredParsed];
+      } catch (e) {}
+    }
+    return allDocs[0] || {
+      id: "temp-empty",
+      type: "PI",
+      code: "PI-TEMP",
+      customerName: "请先添加客户",
+      companyName: "无",
+      date: new Date().toISOString().split('T')[0],
+      totalAmount: 0,
+      status: "待拟草案 Draft",
+      items: [],
+      paymentTerm: "",
+      shippingTerm: ""
+    };
+  });
+
   const [boundCustomerId, setBoundCustomerId] = useState<string>(() => {
     const found = customers.find(c => c.name === activeDoc.customerName || c.company === activeDoc.companyName);
     return found ? found.id : "cust-1";
   });
+
+  useEffect(() => {
+    const handleReload = () => {
+      const isDemoActive = localStorage.getItem("demo_data_active") === "true";
+      const baseCustomers = isDemoActive ? DEMO_CUSTOMERS : [];
+      const localCust = localStorage.getItem("imported_radar_customers");
+      let loadedCust = baseCustomers;
+      if (localCust) {
+        try {
+          const parsed = JSON.parse(localCust) as Customer[];
+          const filteredImported = parsed.filter(ic => !baseCustomers.some(dc => dc.email === ic.email));
+          loadedCust = [...baseCustomers, ...filteredImported];
+        } catch (e) {}
+      }
+      setCustomers(loadedCust);
+
+      const baseDocs = isDemoActive ? DEMO_DOCUMENTS : [];
+      const localDocs = localStorage.getItem("imported_export_documents");
+      let loadedDocs = baseDocs;
+      if (localDocs) {
+        try {
+          const parsed = JSON.parse(localDocs) as ExportDocument[];
+          const filteredParsed = parsed.filter(p => !baseDocs.some(bd => bd.id === p.id));
+          loadedDocs = [...baseDocs, ...filteredParsed];
+        } catch (e) {}
+      }
+      setDocs(loadedDocs);
+
+      if (loadedDocs.length > 0) {
+        setActiveDoc(prev => {
+          if (prev && loadedDocs.some(d => d.id === prev.id)) return loadedDocs.find(d => d.id === prev.id)!;
+          return loadedDocs[0];
+        });
+      } else {
+        setActiveDoc({
+          id: "temp-empty",
+          type: "PI",
+          code: "PI-TEMP",
+          customerName: "请先添加客户",
+          companyName: "无",
+          date: new Date().toISOString().split('T')[0],
+          totalAmount: 0,
+          status: "待拟草案 Draft",
+          items: [],
+          paymentTerm: "",
+          shippingTerm: ""
+        });
+      }
+    };
+
+    window.addEventListener("app_data_changed", handleReload);
+    window.addEventListener("storage", handleReload);
+    return () => {
+      window.removeEventListener("app_data_changed", handleReload);
+      window.removeEventListener("storage", handleReload);
+    };
+  }, []);
 
   const [printed, setPrinted] = useState(false);
   const [selectedSpecId, setSelectedSpecId] = useState<string>(specs[0]?.id || "");

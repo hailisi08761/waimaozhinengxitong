@@ -184,7 +184,7 @@ export default function ProductLibrary() {
                 value={formData.name}
                 onChange={handleInputChange}
                 required
-                placeholder="例: FSC 高端白橡木手表盒"
+                placeholder="例: CORT-PLNT-71 户外耐候钢花箱"
                 className="w-full border-[0.5px] border-slate-200 p-2 outline-none rounded-sm focus:border-gold-500/40"
               />
             </div>
@@ -196,7 +196,7 @@ export default function ProductLibrary() {
                 value={formData.sku}
                 onChange={handleInputChange}
                 required
-                placeholder="例: ECO-WOOD-W05"
+                placeholder="例: CORT-PLNT-71"
                 className="w-full border-[0.5px] border-slate-200 p-2 outline-none rounded-sm focus:border-gold-500/40"
               />
             </div>
